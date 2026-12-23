@@ -62,7 +62,7 @@ pre{white-space:pre-wrap;font:14px/1.5 system-ui,sans-serif;background:var(--bg)
 #shot{width:100%;border:1px solid var(--line);margin-top:10px}#shot[hidden]{display:none}button:disabled{opacity:.55}#sup textarea{width:100%;box-sizing:border-box;margin:8px 0;font:inherit;padding:10px;border:1px solid var(--line);border-radius:8px}#pmsg{margin:8px 0 0;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
 input,textarea,select{font-size:16px}details.post{background:none;border-radius:0;border-width:1px 0 0;border-style:solid;padding:8px 0 0}#need{margin:0 auto 6px;max-width:496px;color:#e0533d;font-size:14px;font-weight:600}#need:empty{display:none}</style></head><body><main>
 <header><div><h1>Delivery Confirmation</h1><small>Cannabis Flower Purchasing · Thai Stick Co., Ltd.</small></div></header>
-<div class="demo">ร่างทดลอง: ยังไม่บันทึกลง Sheet และไม่มีลายเซ็น<br><small id="hello"></small></div>
+<div class="demo">บันทึกลง Sheet เมื่อกด Download หรือ Copy<br><small id="hello"></small></div>
 <details id="sup" open><summary>📋 Paste from Supplier</summary><textarea id="paste" rows="5" aria-label="Supplier message" placeholder="Paste the supplier's reply here"></textarea><div class="seg"><button type="button" id="fill" class="go">Fill form</button><button type="button" id="tpl">Copy template</button></div><p id="pmsg" role="status"></p></details>
 <details id="hist" hidden><summary></summary><div id="list"></div></details>
 <form id="f" novalidate>
@@ -314,10 +314,22 @@ d.addImage(img,'JPEG',(297-c.width*k)/2,0,c.width*k,c.height*k);pdf={file:new Fi
 catch(e){if(me===run){$('msg').textContent=e.message;btn.textContent='ลองสร้าง PDF อีกครั้ง';btn.disabled=false}}
 finally{box.remove()}}
 const keep=()=>{const k=$('no').value.trim();if(!k)return;records[k]=JSON.parse(snap());try{localStorage.setItem(REC,JSON.stringify(records))}catch(e){}};
-$('go').addEventListener('click',()=>{if($('dlg').open)prep()});
 $('copy').addEventListener('click',keep);
 $('dl').onclick=async()=>{if(!pdf)return prep();keep();const f=pdf.file;
 if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}
 if(window.liff&&liff.isInClient&&liff.isInClient()){$('paper').hidden=true;$('shot').src=pdf.img;$('shot').hidden=false;$('msg').textContent='เครื่องนี้โหลด PDF จากใน LINE ไม่ได้ กดค้างที่รูปด้านล่างเพื่อบันทึก';return}
 const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)};
+const API='https://script.google.com/macros/s/AKfycbwW_u-K9rzxBotnBkGBuKqDlPhGi7Jgb3W9Xqeuf9B_xwJpcrvxiO0433-OpwkMwRVUwg/exec';
+const api=async body=>{await ready;const r=await (await fetch(API,{method:'POST',keepalive:true,body:JSON.stringify({...body,idToken:liff.getIDToken()})})).json();
+if(r.error==='login'){liff.logout();liff.login()}return r};
+const block=t=>{document.body.innerHTML='<div style="max-width:420px;margin:60px auto;padding:24px;text-align:center;font-size:17px"><p></p></div>';document.body.querySelector('p').textContent=t};
+ready.then(()=>api({action:'whoami'})).then(r=>{if(r.error==='forbidden')block('ฟอร์มนี้เฉพาะทีม Sales ครับ ดูสถานะได้โดยพิมพ์ DC status ในแชท')}).catch(()=>{});
+applyRev=()=>'';
+const showForm=$('go').onclick;
+$('go').onclick=async()=>{const b=$('go'),label=b.textContent;b.disabled=true;b.textContent='กำลังเช็ค…';
+try{const r=await api({action:'save',dry:true,record:state()});if(!r.ok){$('need').textContent=r.error==='forbidden'?'ไม่มีสิทธิ์':r.error;return}
+$('no').value=r.no;lastAuto='';update();showForm();if($('dlg').open)prep()}
+catch(e){$('need').textContent='ต่อระบบไม่ได้ ลองใหม่อีกครั้ง'}finally{b.disabled=false;b.textContent=label}};
+const store=()=>api({action:'save',record:state()}).then(r=>{$('msg').textContent=r.ok?'บันทึก '+r.no+' แล้ว ✅':'บันทึกไม่สำเร็จ: '+r.error}).catch(()=>{$('msg').textContent='บันทึกไม่สำเร็จ ลองกดใหม่'});
+$('dl').addEventListener('click',()=>{if(pdf)store()});$('copy').addEventListener('click',store);
 </script></body></html>
