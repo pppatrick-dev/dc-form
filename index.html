@@ -144,16 +144,13 @@ $('items').querySelectorAll('.item').forEach((d,n)=>{const i=items()[n];if(i.nam
 if(!miss.length&&!person()){$('who').scrollIntoView({block:'center'});return}
 if(miss.length){miss.forEach(e=>e.classList.add('bad'));miss[0].scrollIntoView({block:'center'});miss[0].focus();return}
 const revNote=applyRev();
-const v=i=>$(i).value.trim()||'-';
-const lines=(...l)=>l.filter(x=>x&&!/: (-|- -)?$/.test(x)).join('\n'),o=i=>$(i).value.trim();
+const o=i=>$(i).value.trim(),line=(a,b)=>b?a+b:'';
 $('sum').textContent=[
-lines(`📦 Delivery Confirmation ${v('no')}`,`Request Date: ${dmy($('req').value)}`),
-lines('📌 Supplier Detail:',`Name: ${v('farm')}`,`Contact Person: ${o('contact')}`,`Phone No: ${o('ctel')}`,`Farm Location: ${o('addr')}`),
-'📌 Packing List\n'+rows.map(i=>lines(i.name,i.origin&&`Batch Origin: ${i.origin}`,`Batch: ${i.lot}`,i.harvest&&`Harvest date: ${dmy(i.harvest)}`,`Size / Grade: ${i.size}`,`Pack Size: ${fk(+i.wt)} g x ${fk(+i.bags)} bags = ${fk(gOf(i))} g`,`Post-Harvest: ${i.post.join(', ')}`,`Remarks: ${i.remark}`)).join('\n\n')+(rows.length>1?`\n\nTotal: ${fk(total())} g · ${fk(totalBags())} bags`:''),
-lines('📌 Driver Details',`Plate Number: ${o('car')}`,`Name: ${o('driver')}`,`Tel: ${o('tel')}`,`Delivery Date: ${dmy($('dd').value)}`,`Est. Arrival Time: ${o('dt')}`,`Arranged by: ${by}`),
-o('type')&&`📌 Type: ${o('type')}`,
-lines(o('pr')&&`PR: ${o('pr')}`,o('po')&&`PO: ${o('po')}`,o('inv')&&`Invoice: ${o('inv')}`,o('note')&&`Note: ${o('note')}`,`Prepared by: ${person()[0]} (${person()[2]})`)
-].filter(Boolean).join('\n\n');
+['📦 Delivery Confirmation '+o('no'),line('Supplier: ',o('farm'))],
+[line('📅 Date: ',o('dd')&&dmy(o('dd'))),line('🕒 Time: ',o('dt'))],
+[line('🚚 Driver: ',o('driver')),line('📞 Tel: ',o('tel')),line('🚘 Plate: ',o('car'))],
+['📋 Packing List','Total: '+fk(totalBags())+' bags / '+fk(total()/1000)+' kg']
+].map(g=>g.filter(Boolean).join('\n')).filter(Boolean).join('\n\n');
 armed='';$('msg').textContent=revNote;$('paper').hidden=true;$('dlg').showModal()};
 const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const box=on=>on?'☑\uFE0E':'☐\uFE0E';
