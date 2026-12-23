@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DC Form</title>
+<style>
+  body{font-family:system-ui,sans-serif;margin:0;padding:32px 20px;text-align:center;color:#1f2a24}
+  h1{font-size:22px}
+  p{font-size:16px;line-height:1.6}
+</style>
+</head>
+<body>
+  <h1>Delivery Confirmation</h1>
+  <p id="msg">กำลังเปิด...</p>
+  <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+  <script>
+    var LIFF_ID = '';
+    var msg = document.getElementById('msg');
+    if (!LIFF_ID) {
+      msg.textContent = 'หน้าทดสอบ: ยังไม่ได้เชื่อมกับ LINE';
+    } else {
+      liff.init({ liffId: LIFF_ID }).then(function () {
+        if (!liff.isLoggedIn()) { liff.login(); return; }
+        return liff.getProfile().then(function (p) {
+          msg.textContent = 'สวัสดีคุณ ' + p.displayName + ' ✅ เปิดฟอร์มใน LINE ได้แล้ว';
+        });
+      }).catch(function (e) {
+        msg.textContent = 'เปิดไม่สำเร็จ: ' + e.message;
+      });
+    }
+  </script>
+</body>
+</html>
