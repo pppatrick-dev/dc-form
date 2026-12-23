@@ -1,34 +1,310 @@
-<!doctype html>
-<html lang="th">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>DC Form</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap">
 <style>
-  body{font-family:system-ui,sans-serif;margin:0;padding:32px 20px;text-align:center;color:#1f2a24}
-  h1{font-size:22px}
-  p{font-size:16px;line-height:1.6}
-</style>
-</head>
-<body>
-  <h1>Delivery Confirmation</h1>
-  <p id="msg">กำลังเปิด...</p>
-  <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
-  <script>
-    var LIFF_ID = '2013385051-dNP39Ed5';
-    var msg = document.getElementById('msg');
-    if (!LIFF_ID) {
-      msg.textContent = 'หน้าทดสอบ: ยังไม่ได้เชื่อมกับ LINE';
-    } else {
-      liff.init({ liffId: LIFF_ID }).then(function () {
-        if (!liff.isLoggedIn()) { liff.login(); return; }
-        return liff.getProfile().then(function (p) {
-          msg.textContent = 'สวัสดีคุณ ' + p.displayName + ' ✅ เปิดฟอร์มใน LINE ได้แล้ว';
-        });
-      }).catch(function (e) {
-        msg.textContent = 'เปิดไม่สำเร็จ: ' + e.message;
-      });
-    }
-  </script>
-</body>
-</html>
+:root{--g:#0d5a4e;--t:#14b8b0;--o:#f7a23b;--bg:#f3f6f5;--card:#fff;--ink:#17211f;--mute:#62716e;--line:#d8e1df}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1614;--card:#18221f;--ink:#e8efed;--mute:#9bada9;--line:#2e3d39}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+main{max-width:520px;margin:auto;padding:0 12px 110px}
+header{display:flex;gap:12px;align-items:center;padding:14px 0}header img{width:52px;height:52px;border-radius:10px}
+h1{font-size:19px;margin:0}small,.m{color:var(--mute);font-size:13px}
+.demo{background:var(--o);color:#201200;border-radius:8px;padding:8px 12px;font-size:14px}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:12px}
+h2{font-size:15px;margin:0 0 4px;color:var(--t)}
+label{display:block;font-size:13px;color:var(--mute);margin-top:10px}
+input[hidden]{display:none}select{height:45px}input,textarea,select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;min-width:0}
+input.bad{border-color:#e0533d;border-width:2px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+button{font:inherit;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:11px;cursor:pointer}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.seg button[aria-pressed=true],.go{background:var(--g);border-color:var(--g);color:#fff}
+.item{border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:10px}.item header{justify-content:space-between;padding:0}
+.ck{display:flex;gap:10px;align-items:center;font-size:16px;color:var(--ink);padding:4px 0}.ck input{width:22px;height:22px;accent-color:var(--g)}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:12px}summary{cursor:pointer;font-weight:600}#list button{width:100%;text-align:left;margin-top:8px}
+#paper{margin-top:10px;overflow:auto;max-height:65vh;background:#fff;border:1px solid var(--line)}#paper[hidden]{display:none}
+.a4{width:794px;min-height:1100px;padding:24px 36px;background:#fff;color:#1c2321;font:13px/1.4 Sarabun,Loma,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.a4 .hd{display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;border-bottom:3px solid #0d5a4e}
+.a4 .co{display:flex;gap:12px;align-items:center;font-size:16px;font-weight:700}.a4 .co img{width:52px;height:52px;border-radius:6px}
+.a4 .co small{display:block;font-size:11px;font-weight:400;line-height:1.45;color:#5d6b67}.a4 .tt{text-align:right;font-size:22px;font-weight:700;color:#0d5a4e;line-height:1.3}.a4 .tt small{display:block;font-size:12px;font-weight:400;color:#5d6b67}
+.a4 .meta{display:flex;justify-content:space-between;margin:12px 0;font-size:14px}
+.a4 h3{margin:10px 0 4px;padding:3px 10px;background:#e7f1ee;border-left:4px solid #0d5a4e;font-size:13px;color:#0d5a4e}
+.a4 .cols{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}
+.a4 .r{display:grid;grid-template-columns:108px 1fr;gap:8px;padding:3px 0;border-bottom:1px solid #dde5e2}.a4 .r span{color:#5d6b67}.a4 .r b{font-weight:600;overflow-wrap:anywhere}
+.a4 table{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:12px;font-size:12.5px;line-height:1.35}
+.a4 th{background:#0d5a4e;color:#fff;font-weight:600;font-size:12px;padding:6px 4px;border:1px solid #0d5a4e}
+.a4 td{border:1px solid #cfdad6;padding:1px 6px;height:23px;overflow-wrap:anywhere}.a4 tr.tot td{background:#e7f1ee;font-weight:700;font-size:14px}
+.a4 .yn{display:grid;grid-template-columns:1fr 64px 56px;align-items:center;height:25px;padding:0 10px;border-bottom:1px solid #dde5e2}.a4 .yn b{font-weight:400;white-space:nowrap}
+.a4 .r.loc{min-height:44px;margin-top:2px}.a4 .r.loc b{white-space:pre-wrap;line-height:1.5}
+.a4 .nt{min-height:40px;white-space:pre-wrap;border:1px solid #cfdad6;border-radius:6px;padding:6px 10px;overflow-wrap:anywhere}
+.a4 .sg{width:280px;margin:12px 0 0 auto;text-align:center}.a4 .sg .ln{height:64px;border-bottom:1px solid #1c2321;display:flex;align-items:flex-end;justify-content:center}.a4 .sg img{height:60px}
+.post{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}.post>div{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}.post span{width:76px;font-size:13px;color:var(--mute)}
+.post [data-p]{padding:6px 12px;font-size:14px;border-radius:20px}.post [data-p][aria-pressed=true]{background:var(--g);border-color:var(--g);color:#fff}.post [data-p][aria-pressed=true]::before{content:'✓ '}.post .all{margin-top:10px;font-size:13px;padding:6px 12px}
+.a4 table.mx th{padding:3px 2px}.a4 table.mx td b{color:#0d5a4e;font-size:15px}
+.a4{width:1123px;min-height:780px;padding:22px 32px}.a4 table th{font-size:11px;padding:4px 2px}.a4 h3{margin:8px 0 3px}.a4 .hd{padding-bottom:8px}.a4 .meta{margin:8px 0 0}.a4 table{margin-top:10px}.a4 .cols{margin-top:6px}.a4 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}.a4 .bx{border:1px solid #cfdad6}
+.a4 .bx h4{margin:0;padding:3px 10px;background:#e7f1ee;border-bottom:1px solid #cfdad6;font-size:12.5px;color:#0d5a4e}
+.a4 .bx>div{display:grid;grid-template-columns:104px 1fr;height:25px;align-items:center;border-bottom:1px solid #e4ebe9;font-size:12.5px}.a4 .bx>div:last-child{border:0}
+.a4 .bx span{padding-left:10px;color:#5d6b67}.a4 .bx b{font-weight:600;padding:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.a4 .bx p{margin:0;padding:6px 10px;font-weight:600;font-size:12.5px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.a4 table td{border:1px solid #5b6f69!important}.a4 table th{border:1px solid #a9c4bd!important}.a4 table{border:1.5px solid #2f4a43}.a4 .bx{border-color:#7f948e}.a4 .bx h4,.a4 .bx>div{border-bottom-color:#aebfba}
+.a4 .end .nt{box-sizing:border-box;height:88px;min-height:88px}
+.a4 tr.tot td:nth-child(2){text-align:right;padding-right:10px}
+.a4 table th{white-space:nowrap;padding-left:3px;padding-right:3px}
+.a4 tr.tot td{white-space:nowrap}
+.a4 table td:nth-child(9){white-space:nowrap}
+.a4 table td{white-space:nowrap;overflow:hidden;height:24px;box-sizing:border-box}.a4 .nt{overflow:hidden}
+.a4 .end{display:grid;grid-template-columns:1fr 280px;gap:24px}.a4 .end .sg{margin:8px 0 0}.a4 .end .sg .ln{height:42px}.a4 .end .sg img{height:40px}
+.del{padding:4px 10px;font-size:13px}.wide{width:100%;margin-top:10px}
+.who{display:grid;gap:8px;margin-top:8px}.who button{text-align:left}.who button[aria-pressed=true]{background:var(--g);border-color:var(--g);color:#fff}.who small{display:block;color:inherit;opacity:.8}.who.bad{outline:2px solid #e0533d}
+#sig{display:block;width:100%;max-width:300px;margin:10px auto 0;background:#fff;border-radius:8px}#sig[hidden]{display:none}
+footer{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);padding:10px 12px}
+footer div{max-width:496px;margin:auto;display:flex;gap:12px;align-items:center;justify-content:space-between}.go{padding:12px 22px;font-weight:600}
+dialog{width:min(94vw,440px);border:0;border-radius:14px;padding:14px;background:var(--card);color:var(--ink)}
+pre{white-space:pre-wrap;font:14px/1.5 system-ui,sans-serif;background:var(--bg);padding:12px;border-radius:10px;max-height:55vh;overflow:auto}
+#sup textarea{width:100%;box-sizing:border-box;margin:8px 0;font:inherit;padding:10px;border:1px solid var(--line);border-radius:8px}#pmsg{margin:8px 0 0;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
+</style></head><body><main>
+<header><div><h1>Delivery Confirmation</h1><small>Cannabis Flower Purchasing · Thai Stick Co., Ltd.</small></div></header>
+<div class="demo">ร่างทดลอง: ส่งสรุปเข้าแชทได้ แต่ยังไม่บันทึกลง Sheet และไม่มีลายเซ็น<br><small id="hello"></small></div>
+<details id="sup" open><summary>📋 Paste from Supplier</summary><textarea id="paste" rows="5" aria-label="Supplier message" placeholder="Paste the supplier's reply here"></textarea><div class="seg"><button type="button" id="fill" class="go">Fill form</button><button type="button" id="tpl">Copy template</button></div><p id="pmsg" role="status"></p></details>
+<details id="hist"><summary></summary><div id="list"></div></details>
+<form id="f" novalidate>
+<section><h2>1. Delivery</h2>
+<label>Delivery Confirmation No.<input id="no"></label>
+<label>Type<select id="typesel"><option value="">Select</option><option>Trading Stock</option><option>BLS Trading Stock</option><option value="other">Other…</option></select><input id="type" placeholder="Type here" aria-label="Type" hidden></label>
+<div class="two"><label>Request Date<input type="date" id="req"></label><label>Delivery Date *<input type="date" id="dd"></label></div>
+<label>Delivery Time<input type="time" id="dt"></label>
+<label>Supplier / Farm Name *<input id="farm" list="sups" placeholder="Choose or type" autocomplete="off"><datalist id="sups"></datalist></label>
+<label>Farm Location<textarea id="addr" rows="3"></textarea></label>
+<label>Supplier Contact Person<input id="contact"></label><label>Contact Phone No.<input id="ctel" type="tel"></label></section>
+<section><h2>2. Transportation</h2>
+<label>Transportation Arranged By</label><div class="seg"><button type="button" data-by="Supplier">Supplier</button><button type="button" data-by="Thai Stick">Thai Stick</button></div>
+<label>Driver Name<input id="driver"></label>
+<div class="two"><label>Driver Contact<input id="tel" type="tel"></label><label>Vehicle No.<input id="car"></label></div></section>
+<section><h2>3. Products</h2><div id="items"></div><button type="button" class="wide" id="add">+ Add item</button></section>
+<section><h2>4. References</h2>
+<label>Related PR No.<input id="pr"></label><label>Related PO No.<input id="po"></label><label>Related Invoice / Delivery No.<input id="inv"></label>
+</section>
+<section><h2>5. Further Note</h2><textarea id="note" rows="3" aria-label="Further Note"></textarea></section>
+<section><h2>6. Prepared by (Sales) *</h2>
+<input type="hidden" id="by"><div class="who" id="who"></div><img id="sig" alt="Signature" hidden></section>
+</form></main>
+<footer><div><span><small>Total</small><br><b id="total">0 g</b></span><button class="go" id="go">Review &amp; Send</button></div></footer>
+<dialog id="dlg"><b>Summary for the group</b><pre id="sum"></pre><div class="seg"><button id="close">Back to edit</button><button id="copy">Copy text</button><button class="go" id="send">ส่งเข้าแชท</button><button id="save">Save record</button><button id="new">New form</button></div><button type="button" class="wide" id="pv">📄 Preview PDF</button><div id="paper" hidden></div><p class="m" id="msg"></p></dialog>
+<script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<script>
+const $=i=>document.getElementById(i),KEY='dc-demo',F='ctel type no req dd dt farm addr contact driver tel car pr po inv note by'.split(' '),P=['name','size','wt','bags','origin','lot','harvest','remark'];
+const today=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+let by='';
+const POST=[['Inspection',['BLS','Appr.','Size']],['Testing',['Eurofins','CoA','Purpl Pro']],['Other',['IR']]],KEYS=POST.flatMap(g=>g[1]);
+const OLD={BLS:'BLS Standard with report',Size:'Size Sampling'},OLDYN={Eurofins:'euro',CoA:'coa',IR:'irr'};
+const upgrade=r=>(r.items||[]).map(i=>i.post?i:{...i,post:KEYS.filter(k=>r.ck?.includes(OLD[k])||r.yn?.[OLDYN[k]]==='Yes')});
+const chips=d=>[...d.querySelectorAll('[data-p]')],picked=d=>chips(d).filter(b=>b.getAttribute('aria-pressed')==='true').map(b=>b.dataset.p);
+const setPost=(d,a)=>chips(d).forEach(b=>b.setAttribute('aria-pressed',!!a?.includes(b.dataset.p)));
+const REC='dc-records';let records={},lastAuto='',armed='';
+try{records=JSON.parse(localStorage.getItem(REC))||{}}catch(e){}
+const docNo=d=>{d=d||today;const p='DC'+d.slice(2,4)+'-'+d.slice(5,7);const n=Math.max(0,...Object.keys(records).filter(k=>k.startsWith(p)).map(k=>+k.slice(p.length)||0));return p+String(n+1).padStart(3,'0')};
+function addItem(v={}){const d=document.createElement('div');d.className='item';
+d.innerHTML='<header><b></b><button type="button" class="del">Delete</button></header><label>Product / Strain<input data-k="name"></label><div class="two"><label>Size / Grade<select><option value="">Select</option><option>Big</option><option>Small</option><option>Mixed</option><option value="other">Other…</option></select><input data-k="size" placeholder="Type Size / Grade" aria-label="Size / Grade" hidden></label></div><div class="two"><label>Pack Size (g)<input data-k="wt" type="number" inputmode="decimal" min="0" step="any"></label><label>Bags<input data-k="bags" type="number" inputmode="numeric" min="1"></label></div><small class="sub"></small><div><div class="two"><label>Batch Origin<input data-k="origin"></label><label>Batch / Lot No.<input data-k="lot"></label><label>Harvest Date<input data-k="harvest" type="date"></label></div><label>Remarks<input data-k="remark"></label>';
+if(v.qty&&!v.wt)v={...v,wt:String(v.qty),bags:'1'};
+if(v.kg&&!v.wt)v={...v,wt:String(v.kg*1000)};
+P.forEach(k=>d.querySelector(`[data-k=${k}]`).value=v[k]||'');
+const sel=d.querySelector('select'),inp=d.querySelector('[data-k=size]');
+sel.value=!inp.value?'':[...sel.options].some(o=>o.value===inp.value)?inp.value:'other';inp.hidden=sel.value!=='other';
+sel.onchange=()=>{const o=sel.value==='other';inp.hidden=!o;inp.value=o?'':sel.value;if(o)inp.focus();update()};
+d.querySelector('.del').onclick=()=>{d.remove();if(!$('items').children.length)addItem();update()};const pg=document.createElement('div');pg.className='post';
+pg.innerHTML='<b>Post-Harvest</b>'+POST.map(([n,a])=>`<div><span>${n}</span>${a.map(k=>`<button type="button" data-p="${k}">${k}</button>`).join('')}</div>`).join('')+'<button type="button" class="all">Use these for all items</button>';
+d.append(pg);setPost(d,v.post?.map(k=>k==='Irradiation'?'IR':k==='BLS Report'?'BLS':k));chips(d).forEach(b=>b.onclick=()=>{const k=b.dataset.p,on=b.getAttribute('aria-pressed')!=='true',full=['Appr.','Size'];let a=picked(d).filter(x=>x!==k);if(on)a.push(k);
+if(on&&k==='BLS')a=a.concat(full);if(!on&&full.includes(k))a=a.filter(x=>x!=='BLS');setPost(d,a);update()});
+pg.querySelector('.all').onclick=e=>{const a=picked(d);[...$('items').children].forEach(x=>setPost(x,a));e.target.textContent='Applied to all items ✓';update()};
+$('items').append(d);update()}
+const items=()=>[...$('items').children].map(d=>({...Object.fromEntries(P.map(k=>[k,d.querySelector(`[data-k=${k}]`).value.trim()])),post:picked(d)}));
+const gOf=i=>i.qty&&!i.wt&&!i.kg?+i.qty:(i.wt?+i.wt:(+i.kg||0)*1000)*(+i.bags||0);
+const fk=n=>n.toLocaleString(undefined,{maximumFractionDigits:3});
+const total=()=>items().reduce((s,i)=>s+gOf(i),0);
+const totalBags=()=>items().reduce((s,i)=>s+(+i.bags||0),0);
+const state=()=>({f:Object.fromEntries(F.map(i=>[i,$(i).value])),by,items:items()});
+function update(){[...$('items').children].forEach((d,n)=>{d.querySelector('b').textContent='Item '+(n+1);d.querySelector('.sub').textContent='Item total: '+fk(gOf(items()[n]))+' g'});$('total').textContent=fk(total())+' g · '+fk(totalBags())+' bags';try{localStorage.setItem(KEY,JSON.stringify(state()))}catch(e){}}
+function setBy(v){by=v;document.querySelectorAll('[data-by]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.by===v))}
+document.querySelectorAll('[data-by]').forEach(b=>b.onclick=()=>{setBy(b.dataset.by);update()});
+$('f').oninput=e=>{if(e.target.tagName==='SELECT')return;if(e.target.id==='req'&&$('no').value===lastAuto)$('no').value=lastAuto=docNo($('req').value);e.target.classList.remove('bad');update()};$('f').onsubmit=e=>e.preventDefault();$('add').onclick=()=>addItem();
+const PEOPLE=[['Phil','Phil','Sales Manager',''],['Day','Day','Senior Sales',''],['Patrick','Patrick','Sales Associate','']];
+const person=()=>PEOPLE.find(p=>p[0]===$('by').value);
+function showWho(){const p=person();$('sig').hidden=true;[...$('who').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.n===$('by').value))}
+PEOPLE.forEach(([n,nick,role])=>{const b=document.createElement('button');b.type='button';b.dataset.n=n;b.innerHTML=`<b>${nick}</b> · ${role}`;b.onclick=()=>{$('by').value=n;$('who').classList.remove('bad');showWho();update()};$('who').append(b)});
+const dmy=s=>s?s.split('-').reverse().join('/'):'-';
+const TK=['name','size','wt','bags','origin','lot','harvest','remark','post'];
+const famOf=b=>Object.keys(records).filter(k=>k===b||(k.startsWith(b+'_Rev')&&+k.slice(b.length+4)>0));
+const revOf=k=>+(k.split('_Rev')[1]||0);
+const rowsOf=a=>a.filter(i=>TK.some(k=>String(i[k]??'').length));
+const tableChanged=(o,n)=>{const a=rowsOf(upgrade({items:o})),b=rowsOf(n);return a.length!==b.length||a.some((x,j)=>TK.some(k=>{const v=[].concat(x[k]||[]).join('|');return v!==''&&v!==[].concat(b[j][k]||[]).join('|')}))};
+function applyRev(){const base=$('no').value.trim().split('_Rev')[0],fam=famOf(base).sort((a,b)=>revOf(a)-revOf(b)),last=fam.pop();if(!last)return '';
+const changed=tableChanged(records[last].items,items()),k=changed?base+'_Rev'+(revOf(last)+1):last;$('no').value=k;lastAuto='';update();
+return changed?'Table changed from '+last+': this is '+k+'. ':''}
+$('go').onclick=()=>{$('who').classList.toggle('bad',!person());const miss=['dd','farm'].filter(i=>!$(i).value.trim()).map($);
+const rows=items().filter(i=>i.name||i.wt||i.bags);
+$('items').querySelectorAll('.item').forEach((d,n)=>{const i=items()[n];if(i.name||i.wt||i.bags||!rows.length)['name','wt','bags'].forEach(k=>{const el=d.querySelector(`[data-k=${k}]`);if(!(k!=='name'?+el.value>0:el.value.trim()))miss.push(el)})});
+if(!miss.length&&!person()){$('who').scrollIntoView({block:'center'});return}
+if(miss.length){miss.forEach(e=>e.classList.add('bad'));miss[0].scrollIntoView({block:'center'});miss[0].focus();return}
+const revNote=applyRev();
+const v=i=>$(i).value.trim()||'-';
+const lines=(...l)=>l.filter(x=>x&&!/: (-|- -)?$/.test(x)).join('\n'),o=i=>$(i).value.trim();
+$('sum').textContent=[
+lines(`📦 Delivery Confirmation ${v('no')}`,`Request Date: ${dmy($('req').value)}`),
+lines('📌 Supplier Detail:',`Name: ${v('farm')}`,`Contact Person: ${o('contact')}`,`Phone No: ${o('ctel')}`,`Farm Location: ${o('addr')}`),
+'📌 Packing List\n'+rows.map(i=>lines(i.name,i.origin&&`Batch Origin: ${i.origin}`,`Batch: ${i.lot}`,i.harvest&&`Harvest date: ${dmy(i.harvest)}`,`Size / Grade: ${i.size}`,`Pack Size: ${fk(+i.wt)} g x ${fk(+i.bags)} bags = ${fk(gOf(i))} g`,`Post-Harvest: ${i.post.join(', ')}`,`Remarks: ${i.remark}`)).join('\n\n')+(rows.length>1?`\n\nTotal: ${fk(total())} g · ${fk(totalBags())} bags`:''),
+lines('📌 Driver Details',`Plate Number: ${o('car')}`,`Name: ${o('driver')}`,`Tel: ${o('tel')}`,`Delivery Date: ${dmy($('dd').value)}`,`Est. Arrival Time: ${o('dt')}`,`Arranged by: ${by}`),
+o('type')&&`📌 Type: ${o('type')}`,
+lines(o('pr')&&`PR: ${o('pr')}`,o('po')&&`PO: ${o('po')}`,o('inv')&&`Invoice: ${o('inv')}`,o('note')&&`Note: ${o('note')}`,`Prepared by: ${person()[0]} (${person()[2]})`)
+].filter(Boolean).join('\n\n');
+armed='';$('msg').textContent=revNote+'ยังไม่ได้ส่ง';$('paper').hidden=true;$('dlg').showModal()};
+const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const box=on=>on?'☑':'☐';
+function landscape(html){
+ const box_=document.createElement('div');box_.innerHTML=html;
+ const a=box_.firstElementChild,[t,mx]=a.querySelectorAll('table'),K=7;
+ // header: six equal boxes, three rows each
+ const val={};a.querySelectorAll('.r').forEach(r=>val[r.querySelector('span').textContent]=r.querySelector('b').innerHTML);
+ a.querySelectorAll('.meta>div').forEach((m,n)=>val[['No.','Type','Request Date'][n]]=m.querySelector('b').innerHTML);
+ const box=(title,list)=>`<div class="bx"><h4>${title}</h4>${list.map(k=>`<div><span>${k}</span><b>${val[k]}</b></div>`).join('')}</div>`;
+ const grid=document.createElement('div');grid.className='grid';
+ grid.innerHTML=box('Document',['No.','Type','Request Date'])+box('Supplier',['Supplier / Farm','Contact Person','Phone No.'])+box('Driver',['Driver Name','Driver Contact','Vehicle No.'])+box('Reference',['PR No.','PO No.','Invoice No.'])+`<div class="bx"><h4>Farm Location</h4><p>${val['Farm Location']}</p></div>`+box('Delivery',['Expected Date','Expected Time','Arranged By']);
+ const hd=a.querySelector('.hd');
+ [...a.children].slice([...a.children].indexOf(hd)+1).forEach(c=>{if(c.tagName==='TABLE')return;if(c.matches('.meta,.r.loc')||c.querySelector('.r')||(c.tagName==='H3'&&c.textContent==='Reference'))c.remove()});
+ hd.after(grid);
+ // merge the post-harvest ticks into the product table
+ const rows=[...t.rows],m=[...mx.rows];
+ rows[0].querySelectorAll('th').forEach(th=>th.rowSpan=2);
+ [...m[0].cells].slice(2).forEach(c=>rows[0].append(c.cloneNode(true)));
+ const h2=t.tBodies[0].insertRow(1);[...m[1].cells].forEach(c=>h2.append(c.cloneNode(true)));
+ const all=[...t.rows].slice(2);
+ all.forEach((r,n)=>{const src=m[n+2];
+  if(r.classList.contains('tot')){r.cells[r.cells.length-1].colSpan=1+K;r.cells[1].colSpan=5;r.deleteCell(2);const u=r.insertCell(4);u.textContent='Gram';return}
+  for(let k=0;k<K;k++){const td=r.insertCell();td.align='center';if(src)td.innerHTML=src.cells[k+2].innerHTML}});
+ const W=[28,82,116,88,48,80,38,80,86,36,42,36,54,36,60,32,0];
+ [rows[0],...all].forEach(r=>{if(!r.classList.contains('tot')){r.append(r.cells[9]);r.insertBefore(r.cells[6],r.cells[1]);r.insertBefore(r.cells[7],r.cells[3])}});
+ t.querySelector('colgroup').innerHTML=W.map(w=>w?`<col style="width:${w}px">`:'<col>').join('');
+ mx.remove();
+ const h=[...a.querySelectorAll('h3')].pop(),nt=a.querySelector('.nt'),sg=a.querySelector('.sg'),w=document.createElement('div'),l=document.createElement('div');
+ w.className='end';h.before(w);l.append(h,nt);w.append(l,sg);
+ return a.outerHTML}
+
+function portrait(){const v=i=>esc($(i).value.trim())||'-',p=person(),rows=items().filter(i=>i.name||i.wt||i.bags),all=[...rows];while(all.length<10)all.push({});
+const r=(a,b)=>`<div class="r"><span>${a}</span><b>${b}</b></div>`;
+return `<div class="a4"><div class="hd"><div class="co"><div>THAI STICK CO., LTD.<small>Head Office: 8/8, 2nd Floor, Pibuldham Building, North Sathorn Road, Silom, Bang Rak, Bangkok 10500<br>Tel. 02-696-8629&emsp;Tax ID: 0105561201220</small></div></div><div class="tt">Delivery Confirmation<small>Cannabis Flower Purchasing</small></div></div>
+<div class="meta"><div>No. <b>${v('no')}</b></div><div>Type <b>${v('type')}</b></div><div>Request Date <b>${dmy($('req').value)}</b></div></div>
+<div class="cols"><div><h3>Delivery</h3>${r('Expected Date',dmy($('dd').value))}${r('Expected Time',v('dt'))}${r('Supplier / Farm',v('farm'))}${r('Contact Person',v('contact'))}${r('Phone No.',v('ctel'))}</div>
+<div><h3>Transportation</h3>${r('Arranged By',box(by==='Supplier')+' Supplier&emsp;'+box(by==='Thai Stick')+' Thai Stick')}${r('Driver Name',v('driver'))}${r('Driver Contact',v('tel'))}${r('Vehicle No.',v('car'))}</div></div>
+<div class="r loc"><span>Farm Location</span><b>${v('addr')}</b></div>
+<h3>Reference</h3><div class="cols" style="grid-template-columns:1fr 1fr 1fr;gap:0 16px">${['pr','po','inv'].map((k,n)=>`<div class="r" style="grid-template-columns:auto 1fr"><span>${['PR No.','PO No.','Invoice No.'][n]}</span><b>${v(k)}</b></div>`).join('')}</div>
+<table><colgroup><col style="width:30px"><col style="width:134px"><col style="width:108px"><col style="width:56px"><col style="width:62px"><col style="width:62px"><col style="width:100px"><col style="width:82px"><col></colgroup><tr>${['No.','Product','Size','Pack Size (g)','Bags','Total (g)','Batch Origin','Batch','Harvest Date','Remarks'].map(h=>`<th>${h}</th>`).join('')}</tr>
+${all.map((i,n)=>`<tr><td align="center">${n+1}</td><td>${esc(i.name)}</td><td>${esc(i.size)}</td><td align="right">${i.wt?fk(+i.wt):''}</td><td align="right">${i.bags?fk(+i.bags):''}</td><td align="right">${i.wt?fk(gOf(i)):''}</td><td>${esc(i.origin)}</td><td>${esc(i.lot)}</td><td align="center">${i.harvest?dmy(i.harvest):''}</td><td>${esc(i.remark)}</td></tr>`).join('')}
+<tr class="tot"><td></td><td colspan="2">Total</td><td></td><td align="right">${fk(totalBags())}</td><td align="right">${fk(total())}</td><td colspan="4"></td></tr></table>
+<table class="mx"><colgroup><col style="width:30px"><col style="width:188px">${'<col>'.repeat(7)}</colgroup><tr><th rowspan="2">No.</th><th rowspan="2">Post-Harvest</th><th colspan="7">Requirement</th></tr><tr>${KEYS.map(k=>`<th>${k}</th>`).join('')}</tr>
+${(rows.length?rows:[{post:[]}]).map((i,n)=>`<tr><td align="center">${n+1}</td><td>${esc(i.name)}</td>${KEYS.map(k=>`<td align="center">${i.post.includes(k)?'<b>✓</b>':'–'}</td>`).join('')}</tr>`).join('')}</table>
+<h3>Further Note</h3><div class="nt">${v('note')}</div>
+<div class="sg"><b>Prepared by (Sales)</b><div class="ln"></div><div>${p?esc(p[0]):''}</div><div>${p?p[2]:''}</div><div>Date: ${dmy($('req').value)}</div></div></div>`}
+const sheet=()=>landscape(portrait());
+function fitSheet(a){
+const shrink=(el,over,min=6.5)=>{let f=parseFloat(getComputedStyle(el).fontSize);while(over()&&f>min)el.style.fontSize=(f-=.5)+'px';return over()};
+a.querySelectorAll('table td, .bx b').forEach(el=>{const wide=()=>el.scrollWidth>el.clientWidth+1;if(wide()&&shrink(el,wide,9)){el.style.whiteSpace='normal';el.style.overflowWrap='anywhere';el.style.lineHeight='1.1';el.style.paddingTop=el.style.paddingBottom='0';
+const box=el.firstElementChild||el,r=document.createRange();r.selectNodeContents(el);shrink(el,()=>r.getBoundingClientRect().height>23||wide(),7)}});
+const p=a.querySelector('.bx p');if(p)shrink(p,()=>p.offsetHeight>80);
+const n=a.querySelector('.nt');if(n)shrink(n,()=>n.scrollHeight>n.clientHeight+1)}
+$('pv').onclick=()=>{const q=$('paper');q.hidden=!q.hidden;if(q.hidden)return;q.innerHTML=sheet();document.fonts.ready.then(()=>{fitSheet(q.firstChild);q.firstChild.style.zoom=q.clientWidth/1123})};
+$('close').onclick=()=>$('dlg').close();
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('sum').textContent);$('msg').textContent='Copied. You can paste it into LINE.'}catch(e){$('msg').textContent='Copy failed. Press and hold the text to select it.'}};
+const filled=()=>$('farm').value.trim()||items().some(i=>i.name||i.wt||i.bags);
+const snap=()=>JSON.stringify(state());
+function showList(){const ks=Object.keys(records).sort().reverse();$('hist').querySelector('summary').textContent='📁 Saved records ('+ks.length+')';
+$('list').replaceChildren(...ks.map(k=>{const r=records[k],b=document.createElement('button');b.type='button';
+const g=r.items.reduce((a,i)=>a+gOf(i),0);const old=famOf(k.split('_Rev')[0]).some(x=>revOf(x)>revOf(k));b.textContent=`${old?'(Replaced) ':''}${k} · ${r.f.farm} · Delivery ${dmy(r.f.dd)} · ${fk(g)} g`;
+b.onclick=()=>{const cur=$('no').value.trim(),unsaved=filled()&&JSON.stringify(records[cur])!==snap();
+if(unsaved&&armed!==k){armed=k;b.textContent='Current form is not saved. Tap again to open '+k;return}
+armed='';load(r);$('hist').open=false;showList()};return b}))}
+function fmtTel(){['ctel','tel'].forEach(k=>{const d=$(k).value.replace(/\D/g,'');if(/^0\d{9}$/.test(d))$(k).value=d.replace(/(...)(...)(....)/,'$1-$2-$3')})}
+function syncType(){const v=$('type').value,o=[...$('typesel').options].some(x=>x.value===v&&v!=='other');$('typesel').value=o?v:'other';$('type').hidden=o}
+$('typesel').onchange=()=>{const v=$('typesel').value,other=v==='other';$('type').value=other?'':v;$('type').hidden=!other;if(other)$('type').focus();update()};
+function load(r){F.forEach(i=>$(i).value=r.f[i]||'');lastAuto='';setBy(r.by||'');showWho();
+$('items').replaceChildren();upgrade(r).forEach(addItem);document.querySelectorAll('.bad').forEach(e=>e.classList.remove('bad'));syncType();fmtTel();update()}
+$('save').onclick=()=>{const k=$('no').value.trim();if(!k){$('msg').textContent='Enter a number first.';return}
+if(records[k]&&JSON.stringify(records[k])!==snap()&&armed!=='save'){armed='save';$('msg').textContent=k+' already exists. Tap Save again to overwrite.';return}
+const next={...records,[k]:JSON.parse(snap())};
+try{localStorage.setItem(REC,JSON.stringify(next))}catch(e){$('msg').textContent='Could not save in this browser.';return}
+records=next;armed='';showList();$('msg').textContent='Saved '+k+' (on this device only)'};
+$('new').onclick=()=>{if(filled()&&JSON.stringify(records[$('no').value.trim()])!==snap()&&armed!=='new'){armed='new';$('msg').textContent='This form is not saved. Tap again to start a new one.';return}
+armed='';load({f:{no:docNo(today)},items:[{}]});lastAuto=$('no').value;$('dlg').close();scrollTo(0,0)};
+function start(s){let d=s&&s.f?s:null;if(!d)try{localStorage.removeItem(KEY)}catch(e){}
+F.forEach(i=>$(i).value=d?.f[i]||'');if(!$('no').value||/^DC-\d{6}-01$/.test($('no').value))$('no').value=docNo($('req').value);lastAuto=$('no').value===docNo($('req').value)?$('no').value:'';
+setBy(d?.by||'');if(!PEOPLE.some(p=>p[0]===$('by').value))$('by').value='';syncType();showWho();(d?.items?.length?upgrade(d):[{}]).forEach(addItem);showList()}
+const TPL=`Delivery Date (วันส่ง วว/ดด/ปปปป):
+Delivery Time (เวลาถึง):
+Driver Name (ชื่อคนขับ):
+Driver Tel. (เบอร์คนขับ):
+Plate Number (ทะเบียนรถ):
+
+Packing List:
+1. Product (สายพันธุ์):
+
+* Batch Origin (เลข Batch ของฟาร์ม):
+* Size (Big / Small / Mixed):
+* Pack Size (g) (กรัมต่อถุง):
+* Bags (จำนวนถุง):
+* Harvest Date (วันเก็บเกี่ยว):
+
+
+2. Product (สายพันธุ์):
+
+* Batch Origin (เลข Batch ของฟาร์ม):
+* Size (Big / Small / Mixed):
+* Pack Size (g) (กรัมต่อถุง):
+* Bags (จำนวนถุง):
+* Harvest Date (วันเก็บเกี่ยว):`;
+const LABELS={farm:['Supplier / Farm','Supplier Name','Farm Name','Supplier'],addr:['Farm Location','Address'],contact:['Contact Person','Contact Name'],ctel:['Contact Phone No.','Contact Phone','Phone No.','Phone No','Phone'],dd:['Delivery Date','Expected Date'],dt:['Delivery Time','Expected Time','Est. Arrival Time','Arrival Time'],driver:['Driver Name'],tel:['Driver Contact','Driver Tel.','Driver Tel','Driver Phone'],car:['Plate Number','Vehicle No.','Vehicle No'],type:['Type'],pr:['PR No.','PR No'],po:['PO No.','PO No'],inv:['Invoice No.','Invoice No'],note:['Further Note','Note'],name:['Product / Strain','Product','Strain','Cultivar'],origin:['Batch Origin'],lot:['Batch / Lot No.','Batch / Lot','Batch No.','Batch','Lot No.','Lot'],harvest:['Harvest Date'],size:['Size / Grade','Size','Grade'],pack:['Pack Size','Volume per Bag'],bags:['Bags'],post:['Requirement'],remark:['Remarks','Remark'],anyName:['Name'],anyTel:['Tel.','Tel']};
+const esc_re=t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const ALIAS=Object.entries(LABELS).flatMap(([k,a])=>a.map(t=>[t.toLowerCase(),k]));
+const LAB=new RegExp('(?<![A-Za-z])('+ALIAS.map(a=>a[0]).sort((a,b)=>b.length-a.length).map(esc_re).join('|')+')((?:\\s*\\([^)\\n]*\\))*)\\s*[:：]','gi');
+const toDate=v=>{let m=v.match(/(\d{4})-(\d{1,2})-(\d{1,2})/),y,mo,d;if(m)[,y,mo,d]=m;else{m=v.match(/(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4}|\d{2})/);if(!m)return'';[,d,mo,y]=m}
+y=+y;if(y<100)y+=y>50?1957:2000;if(y>2400)y-=543;const s=`${y}-${String(mo).padStart(2,'0')}-${String(d).padStart(2,'0')}`,t=new Date(s);return !isNaN(t)&&t.toISOString().slice(0,10)===s?s:''};
+const toTime=v=>{const m=v.match(/(\d{1,2})[:.](\d{2})/);return m&&+m[1]<24&&+m[2]<60?m[1].padStart(2,'0')+':'+m[2]:''};
+function parseSupplier(text){const f={},items=[],skipped=[],shared={};let it=null,section='',last='';
+const item=()=>it||(items.push(it={}),it);
+const set=(k,v,label)=>{const bad=()=>skipped.push(label+': '+v);
+if(k==='anyName')k=section==='driver'?'driver':'farm';if(k==='anyTel')k=section==='driver'?'tel':'ctel';
+if(k==='name'){if(!it||it.name)items.push(it={});it.name=v}
+else if(k==='dd'){const d=toDate(v);d?f.dd=d:bad()}else if(k==='dt'){const t=toTime(v);t?f.dt=t:bad()}
+else if(k==='harvest'){const d=toDate(v);d?item().harvest=d:bad()}
+else if(k==='size'){item().size=/^big/i.test(v)?'Big':/^small/i.test(v)?'Small':/^mix/i.test(v)?'Mixed':v}
+else if(k==='pack'){const s=v.replace(/,/g,''),m=s.match(/([\d.]+)\s*(kg|กก|กิโล|g|กรัม)?/i);if(!m||!+m[1])return bad();const kg=/kg|กก|กิโล/i.test(m[2]||'');item().wt=String(+(+m[1]*(kg?1000:1)).toFixed(3));const n=s.match(/[x×*]\s*(\d+)/i);if(n)item().bags=n[1]}
+else if(k==='bags'){const m=v.replace(/,/g,'').match(/^\d+/);m?item().bags=m[0]:bad()}
+else if(k==='post'){let a=KEYS.filter(x=>new RegExp('(?<![A-Za-z])'+esc_re(x)+'(?![A-Za-z])','i').test(v));if(a.includes('BLS'))a=[...new Set([...a,'Appr.','Size'])];a.length?(it?it.post=a:shared.post=a):bad()}
+else if(['origin','lot','remark'].includes(k))item()[k]=v;
+else f[k]=v};
+for(const raw of text.split(/\r?\n/)){const line=raw.trim();if(!line){last='';continue}
+const ms=[...line.matchAll(LAB)];
+if(!ms.length){if(/driver|คนขับ/i.test(line))section='driver';else if(/supplier|packing/i.test(line))section='';else if(last==='addr'||last==='note')f[last]+=' '+line;else if(!/^\(.*\)$/.test(line))skipped.push(line);continue}
+const head=line.slice(0,ms[0].index);if(/driver/i.test(head))section='driver';else if(/supplier/i.test(head))section='';
+ms.forEach((m,i)=>{const k=ALIAS.find(a=>a[0]===m[1].toLowerCase())[1],v=line.slice(m.index+m[0].length,i+1<ms.length?ms[i+1].index:line.length).replace(/[\s,;|]+$/,'').trim();
+last=k;if(v&&v!=='-')set(k,v,m[1])})}
+if(shared.post)items.forEach(x=>x.post=x.post||shared.post);
+return{f,items:items.filter(x=>Object.keys(x).length),skipped}}
+$('fill').onclick=()=>{const r=parseSupplier($('paste').value),n=Object.keys(r.f).length,m=r.items.length;
+if(!n&&!m){$('pmsg').textContent='Nothing recognised. Each line needs a label and ":" like the template.';return}
+const s=state();load({f:{...s.f,...r.f},by:s.by,items:m?r.items.map((x,i)=>({...x,post:x.post||s.items[i]?.post||[]})):s.items});
+$('pmsg').textContent=`Filled ${n} field(s) and ${m} item(s). Please check before sending.`+(r.skipped.length?'\nNot read: '+r.skipped.join(' | '):'')};
+$('tpl').onclick=async()=>{try{await navigator.clipboard.writeText(TPL);$('pmsg').textContent='Template copied. Send it to your supplier.'}catch(e){$('paste').value=TPL;$('paste').select();$('pmsg').textContent='Press and hold to copy the template, then clear the box.'}};
+const SUPPLIERS={};
+let picked_sup=null;
+$('sups').append(...Object.keys(SUPPLIERS).map(n=>new Option(n)));
+$('farm').addEventListener('input',()=>{const s=SUPPLIERS[$('farm').value.trim()];
+if(!s&&picked_sup)for(const k in picked_sup)if($(k).value===picked_sup[k])$(k).value='';
+if(s)for(const k in s)$(k).value=s[k];picked_sup=s||null;update()});
+['ctel','tel'].forEach(k=>$(k).addEventListener('change',()=>{fmtTel();update()}));
+window.claude?.hot?.snapshot(state);window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+const LIFF_ID='2013385051-dNP39Ed5';
+const ready=window.liff?liff.init({liffId:LIFF_ID}).then(()=>{if(!liff.isLoggedIn()){liff.login();return}
+return liff.getProfile().then(p=>{$('hello').textContent='เข้าใช้โดย '+p.displayName})}):Promise.reject(new Error('โหลด LINE ไม่สำเร็จ'));
+ready.catch(e=>{$('hello').textContent='ยังไม่ได้เชื่อม LINE: '+e.message});
+$('send').onclick=async()=>{const b=$('send');b.disabled=true;
+try{await ready;if(!liff.isInClient())throw new Error('ต้องเปิดจากในแอป LINE');
+await liff.sendMessages([{type:'text',text:$('sum').textContent.slice(0,5000)}]);$('msg').textContent='ส่งเข้าแชทแล้ว ✅'}
+catch(e){$('msg').textContent='ส่งไม่สำเร็จ ('+e.message+') กด Copy text แล้ววางในแชทแทน'}
+b.disabled=false};
+</script></body></html>
