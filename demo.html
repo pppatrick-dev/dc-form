@@ -1,0 +1,35 @@
+<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ตัวอย่าง DC ครบลูป</title>
+<style>*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,sans-serif;background:#8ca0bd;color:#17211f}main{max-width:420px;margin:auto;padding:10px}
+.bar{position:sticky;top:0;background:#f7a23b;border-radius:10px;padding:8px 12px;font-size:14px;z-index:2}.bar b{display:block;font-size:15px}
+.card{background:#fff;border-radius:16px;margin-top:10px;overflow:hidden}.hd{background:#0d5a4e;color:#fff;padding:10px 16px;font-weight:700}.bd{padding:12px 16px}
+.me{margin:10px 0 0 auto;width:fit-content;max-width:90%;background:#a9e66f;border-radius:16px;padding:8px 14px;white-space:pre-line}
+button{font:inherit;width:100%;padding:12px;border-radius:10px;border:1px solid #d8e1df;background:#fff;color:#17211f;margin-top:8px}.go{background:#0d5a4e;border-color:#0d5a4e;color:#fff;font-weight:600}
+input{font:inherit;font-size:20px;width:100%;min-height:48px;text-align:center;border:1px solid #d8e1df;border-radius:10px;background:#fff;color:#17211f}
+.r{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid #e4ebe9}.r span{color:#62716e}img{width:100%;border:1px solid #d8e1df;margin-top:8px}
+.tag{border-radius:20px;padding:2px 10px;font-size:13px;font-weight:600}.w{background:#ffe7a3}.o{background:#cfe3ff}.d{background:#c9efce}</style></head><body><main>
+<div class="bar"><b id="who"></b><span id="what"></span></div><div id="s"></div><button id="again" hidden>↺ เริ่มใหม่</button></main>
+<script>
+const $=i=>document.getElementById(i),N='DC26-12001';let left='',arr='';
+const now=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const card=(t,b)=>`<div class="card"><div class="hd">${t}</div><div class="bd">${b}</div></div>`,me=t=>`<div class="me">${t}</div>`,go=t=>`<button class="go" data-n>${t}</button>`,r=(a,b)=>`<div class="r"><span>${a}</span><b>${b}</b></div>`;
+const tag=(c,t)=>`<span class="tag ${c}">${t}</span>`;
+const info=()=>r('Supplier','Sample Farm A')+r('วันส่ง','24/12/2026 10:30')+r('รวม','120 bags / 120 kg');
+const msg=`📦 Delivery Confirmation ${N}\nSupplier: Sample Farm A\n\n📅 Date: 24/12/2026\n🕒 Time: 10:30\n\n🚚 Driver: Driver Sample\n📞 Tel: 090-000-0000\n🚘 Plate: XX-0000\n\n📋 Packing List\nTotal: 120 bags / 120 kg`;
+const S=[
+['Sales','พิม DC แล้วกดส่ง',()=>go('พิม DC')],
+['Sales','กดปุ่มกรอกฟอร์ม',()=>me('DC')+card('THAI STICK · Delivery Confirmation',go('📝 กรอกฟอร์ม')+'<button disabled>📁 ดูประวัติ</button>')],
+['Sales','วางข้อความจาก Supplier ฟอร์มกรอกให้',()=>card('กรอกฟอร์ม '+N,info()+r('คนขับ','Driver Sample')+r('ทะเบียน','XX-0000')+go('ดูสรุป / PDF'))],
+['Sales','ตรวจ PDF แล้วบันทึก',()=>card('สรุป '+N,'<img src="demo_pdf.png" alt="ตัวอย่าง PDF"><button>⬇️ Download PDF</button>'+go('💾 บันทึก แล้ว Copy text'))],
+['Sales','บันทึกลง Sheet แล้ว วางข้อความลงกลุ่ม',()=>card('✅ บันทึกแล้ว','Sheet + PDF อยู่ในโฟลเดอร์ DEC-26')+go('วางข้อความในกลุ่ม')],
+['คนอื่นในกลุ่ม','อยากรู้สถานะ',()=>me(msg)+go('พิม DC status')],
+['คนอื่นในกลุ่ม','เห็นได้ แต่กดเปลี่ยนไม่ได้',()=>me('DC status')+card('สถานะ DC ล่าสุด',r(N+' · Sample Farm A',tag('w','รอส่ง')))+go('ต่อไป: ของออกจากต้นทาง')],
+['Sales','ของออกแล้ว เลือกเวลา',()=>card(N+' '+tag('w','รอส่ง'),info()+'<input type="time" id="t" aria-label="เวลาออกจากต้นทาง">'+go('🚚 ยืนยันออกจากต้นทาง'))],
+['ทีมรับของ','ของมาถึง เลือกเวลา',()=>card(N+' '+tag('o','ออกจากต้นทาง'),info()+r('ออกจากต้นทาง',left)+'<input type="time" id="t" aria-label="เวลาถึง">'+go('✅ ยืนยันรับของแล้ว'))],
+['ทุกคน','พิมเลขใบ เห็นสถานะล่าสุด',()=>me(N+' status')+card(N+' '+tag('d','ส่งแล้ว'),info()+r('ออกจากต้นทาง',left)+r('ถึง',arr))+go('ดูประวัติ')],
+['ทุกคน','ดูประวัติอย่างเดียว จบลูป 🎉',()=>card('ประวัติ DC (ดูอย่างเดียว)',r(N+' · Sample Farm A',tag('d','ส่งแล้ว'))+'<button id="v">📄 ดู PDF</button><div id="p"></div>')]];
+let i=0;
+function show(){const [w,t,h]=S[i];$('who').textContent=`ขั้น ${i+1}/${S.length} · ${w}`;$('what').textContent=t+' (ตัวอย่าง ข้อมูลสมมติ)';$('s').innerHTML=h();if($('t'))$('t').value=now();$('again').hidden=i!==S.length-1;
+const n=$('s').querySelector('[data-n]');if(n)n.onclick=()=>{if($('t')){if(!$('t').value)return;if(i===7)left=$('t').value;else arr=$('t').value}i++;show();scrollTo(0,0)};
+if($('v'))$('v').onclick=()=>{$('p').innerHTML='<img src="demo_pdf.png" alt="ตัวอย่าง PDF">'}}
+$('again').onclick=()=>{i=0;show()};show();
+</script></body></html>
