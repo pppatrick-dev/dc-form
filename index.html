@@ -320,17 +320,27 @@ if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.shar
 if(window.liff&&liff.isInClient&&liff.isInClient()){$('paper').hidden=true;$('shot').src=pdf.img;$('shot').hidden=false;$('msg').textContent='เครื่องนี้โหลด PDF จากใน LINE ไม่ได้ กดค้างที่รูปด้านล่างเพื่อบันทึก';return}
 const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)};
 const API='https://script.google.com/macros/s/AKfycbwW_u-K9rzxBotnBkGBuKqDlPhGi7Jgb3W9Xqeuf9B_xwJpcrvxiO0433-OpwkMwRVUwg/exec';
-const api=async body=>{await ready;const r=await (await fetch(API,{method:'POST',keepalive:true,body:JSON.stringify({...body,idToken:liff.getIDToken()})})).json();
+const api=async body=>{await ready;const r=await (await fetch(API,{method:'POST',body:JSON.stringify({...body,idToken:liff.getIDToken()}),keepalive:body.action!=='pdf'})).json();
 if(r.error==='login'){liff.logout();liff.login()}return r};
 const block=t=>{document.body.innerHTML='<div style="max-width:420px;margin:60px auto;padding:24px;text-align:center;font-size:17px"><p></p></div>';document.body.querySelector('p').textContent=t};
-ready.then(()=>api({action:'whoami'})).then(r=>{if(r.error==='forbidden')block('ฟอร์มนี้เฉพาะทีม Sales ครับ ดูสถานะได้โดยพิมพ์ DC status ในแชท');else if(r.records)recPage(r.sales)}).catch(()=>{});
+ready.then(()=>api({action:'whoami'})).then(r=>{if(r.error==='forbidden')block('ฟอร์มนี้เฉพาะทีม Sales ครับ ดูสถานะได้โดยพิมพ์ DC status ในแชท');else if(r.records){canPdf=!!r.sales;recPage(r.sales)}}).catch(()=>{});
 applyRev=()=>'';
 const showForm=$('go').onclick;
 $('go').onclick=async()=>{const b=$('go'),label=b.textContent;b.disabled=true;b.textContent='กำลังเช็ค…';
 try{const r=await api({action:'save',dry:true,record:state()});if(!r.ok){$('need').textContent=r.error==='forbidden'?'ไม่มีสิทธิ์':r.error;return}
 $('no').value=r.no;lastAuto='';update();showForm();if($('dlg').open)prep()}
 catch(e){$('need').textContent='ต่อระบบไม่ได้ ลองใหม่อีกครั้ง'}finally{b.disabled=false;b.textContent=label}};
-const store=()=>api({action:'save',record:state()}).then(r=>{$('msg').textContent=r.ok?'บันทึก '+r.no+' แล้ว ✅':'บันทึกไม่สำเร็จ: '+r.error}).catch(()=>{$('msg').textContent='บันทึกไม่สำเร็จ ลองกดใหม่'});
+let canPdf=false,sent=null,link='';
+const b64=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.onerror=no;r.readAsDataURL(f)});
+const toChat=document.createElement('button');toChat.type='button';toChat.className='wide go';toChat.textContent='💬 Send to chat';toChat.hidden=true;$('close').before(toChat);
+toChat.onclick=async()=>{const t=$('sum').textContent+'\n\n📄 PDF (Sales): '+link;
+try{if(!liff.isInClient())throw 0;await liff.sendMessages([{type:'text',text:t.slice(0,5000)}]);$('msg').textContent='ส่งเข้าแชทแล้ว ✅'}
+catch(e){try{await navigator.clipboard.writeText(t);$('msg').textContent='ส่งอัตโนมัติไม่ได้ คัดลอกข้อความพร้อมลิงก์แล้ว ไปวางในแชทได้เลย'}catch(x){$('msg').textContent='ลิงก์ PDF: '+link}}};
+$('go').addEventListener('click',()=>{toChat.hidden=true});
+const upload=async(no,file)=>{if(!canPdf||!file||sent===file)return;sent=file;$('msg').textContent='กำลังเก็บ PDF…';
+try{const r=await api({action:'pdf',no,data:await b64(file)});if(!r.ok)throw 0;link=r.url;toChat.hidden=false;$('msg').textContent='บันทึก '+no+' และเก็บ PDF แล้ว ✅'}
+catch(e){sent=null;$('msg').textContent='บันทึกแล้ว แต่เก็บ PDF ไม่สำเร็จ กดใหม่อีกครั้ง'}};
+const store=()=>{const file=pdf&&pdf.file;return api({action:'save',record:state()}).then(r=>{if(!r.ok){$('msg').textContent='บันทึกไม่สำเร็จ: '+r.error;return}$('msg').textContent='บันทึก '+r.no+' แล้ว ✅';return upload(r.no,file)}).catch(()=>{$('msg').textContent='บันทึกไม่สำเร็จ ลองกดใหม่'})};
 $('dl').addEventListener('click',()=>{if(pdf)store()});$('copy').addEventListener('click',store);
 function recPage(sales){
 const css=document.createElement('style');css.textContent='#tabs{display:flex;gap:8px;max-width:520px;margin:0 auto;padding:12px 12px 0}#tabs button{flex:1}#tabs [aria-pressed=true]{background:var(--g);border-color:var(--g);color:#fff}#recs{max-width:520px;margin:0 auto;padding:12px}#recs input{width:100%;box-sizing:border-box}.rc{display:block;width:100%;text-align:left;margin-top:8px;padding:12px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;font:inherit}.rc b{font-size:16px}.rc small{display:block;color:var(--mute);margin-top:4px}.st{float:right;font-size:13px;color:var(--g);font-weight:700}.kv{display:flex;justify-content:space-between;gap:16px;padding:6px 0;border-bottom:1px solid var(--line)}.kv span:first-child{color:var(--mute);white-space:nowrap}.kv span:last-child{text-align:right}';document.head.append(css);
@@ -356,6 +366,7 @@ kv('Delivery',[d.date,d.time].filter(Boolean).join(' · '));kv('Driver',[d.drive
 kv('Total',(d.bags||0)+' bags · '+kg(d.grams||0));kv('Departed',[d.departed&&d.departed.slice(0,5),d.departedBy].filter(Boolean).join(' · '));kv('Arrived',[d.arrived&&d.arrived.slice(0,5),d.arrivedBy].filter(Boolean).join(' · '));
 kv('Requester',d.requester);kv('PR',d.pr);kv('PO',d.po);kv('Invoice',d.invoice);kv('Sales',d.sales);kv('Note',d.note);
 const items=d.items.map((i,n)=>{const c=el('div','rc');c.append(el('b','',(n+1)+'. '+(i.name||'-')),el('small','',[i.origin,i.lot&&'Lot '+i.lot,i.size].filter(Boolean).join(' · ')),el('small','',(i.pack||0)+' g × '+(i.bags||0)+' bags'),el('small','',[i.harvest&&'Harvest '+i.harvest,i.post,i.remark].filter(Boolean).join(' · ')));return c});
-box.replaceChildren(back,card,...items)}).catch(fail)}
+const pdfBtn=el('button','rc','📄 View PDF');pdfBtn.onclick=()=>liff.openWindow?liff.openWindow({url:d.pdf,external:true}):window.open(d.pdf);
+box.replaceChildren(back,card,...items,...(d.pdf?[pdfBtn]:[]))}).catch(fail)}
 bNew.onclick=()=>show(false);bRec.onclick=()=>show(true);show(!sales)}
 </script></body></html>
