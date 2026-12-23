@@ -62,7 +62,7 @@ pre{white-space:pre-wrap;font:14px/1.5 system-ui,sans-serif;background:var(--bg)
 #shot{width:100%;border:1px solid var(--line);margin-top:10px}#shot[hidden]{display:none}button:disabled{opacity:.55}#sup textarea{width:100%;box-sizing:border-box;margin:8px 0;font:inherit;padding:10px;border:1px solid var(--line);border-radius:8px}#pmsg{margin:8px 0 0;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
 input,textarea,select{font-size:16px}details.post{background:none;border-radius:0;border-width:1px 0 0;border-style:solid;padding:8px 0 0}#need{margin:0 auto 6px;max-width:496px;color:#e0533d;font-size:14px;font-weight:600}#need:empty{display:none}</style></head><body><main>
 <header><div><h1>Delivery Confirmation</h1><small>Cannabis Flower Purchasing · Thai Stick Co., Ltd.</small></div></header>
-<div class="demo">บันทึกลง Sheet เมื่อกด Download หรือ Copy<br><small id="hello"></small></div>
+<div class="demo">ร่างทดลอง: ยังไม่บันทึกลง Sheet และไม่มีลายเซ็น<br><small id="hello"></small></div>
 <details id="sup" open><summary>📋 Paste from Supplier</summary><textarea id="paste" rows="5" aria-label="Supplier message" placeholder="Paste the supplier's reply here"></textarea><div class="seg"><button type="button" id="fill" class="go">Fill form</button><button type="button" id="tpl">Copy template</button></div><p id="pmsg" role="status"></p></details>
 <details id="hist" hidden><summary></summary><div id="list"></div></details>
 <form id="f" novalidate>
@@ -323,7 +323,7 @@ const API='https://script.google.com/macros/s/AKfycbwW_u-K9rzxBotnBkGBuKqDlPhGi7
 const api=async body=>{await ready;const r=await (await fetch(API,{method:'POST',keepalive:true,body:JSON.stringify({...body,idToken:liff.getIDToken()})})).json();
 if(r.error==='login'){liff.logout();liff.login()}return r};
 const block=t=>{document.body.innerHTML='<div style="max-width:420px;margin:60px auto;padding:24px;text-align:center;font-size:17px"><p></p></div>';document.body.querySelector('p').textContent=t};
-ready.then(()=>api({action:'whoami'})).then(r=>{if(r.error==='forbidden')block('ฟอร์มนี้เฉพาะทีม Sales ครับ ดูสถานะได้โดยพิมพ์ DC status ในแชท')}).catch(()=>{});
+ready.then(()=>api({action:'whoami'})).then(r=>{if(r.error==='forbidden')block('ฟอร์มนี้เฉพาะทีม Sales ครับ ดูสถานะได้โดยพิมพ์ DC status ในแชท');else if(r.records)recPage(r.sales)}).catch(()=>{});
 applyRev=()=>'';
 const showForm=$('go').onclick;
 $('go').onclick=async()=>{const b=$('go'),label=b.textContent;b.disabled=true;b.textContent='กำลังเช็ค…';
@@ -332,4 +332,30 @@ $('no').value=r.no;lastAuto='';update();showForm();if($('dlg').open)prep()}
 catch(e){$('need').textContent='ต่อระบบไม่ได้ ลองใหม่อีกครั้ง'}finally{b.disabled=false;b.textContent=label}};
 const store=()=>api({action:'save',record:state()}).then(r=>{$('msg').textContent=r.ok?'บันทึก '+r.no+' แล้ว ✅':'บันทึกไม่สำเร็จ: '+r.error}).catch(()=>{$('msg').textContent='บันทึกไม่สำเร็จ ลองกดใหม่'});
 $('dl').addEventListener('click',()=>{if(pdf)store()});$('copy').addEventListener('click',store);
+function recPage(sales){
+const css=document.createElement('style');css.textContent='#tabs{display:flex;gap:8px;max-width:520px;margin:0 auto;padding:12px 12px 0}#tabs button{flex:1}#tabs [aria-pressed=true]{background:var(--g);border-color:var(--g);color:#fff}#recs{max-width:520px;margin:0 auto;padding:12px}#recs input{width:100%;box-sizing:border-box}.rc{display:block;width:100%;text-align:left;margin-top:8px;padding:12px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;font:inherit}.rc b{font-size:16px}.rc small{display:block;color:var(--mute);margin-top:4px}.st{float:right;font-size:13px;color:var(--g);font-weight:700}.kv{display:flex;justify-content:space-between;gap:16px;padding:6px 0;border-bottom:1px solid var(--line)}.kv span:first-child{color:var(--mute);white-space:nowrap}.kv span:last-child{text-align:right}';document.head.append(css);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const EN={'รอส่ง':'Scheduled','ออกจากต้นทาง':'On the way','ส่งแล้ว':'Delivered'},st=s=>EN[s]||s||'Scheduled';
+const kg=g=>Number(String(g).replace(/,/g,''))/1000+' kg';
+const tabs=el('nav');tabs.id='tabs';const bNew=el('button','','New DC'),bRec=el('button','','Records');if(sales)tabs.append(bNew,bRec);
+const box=el('div');box.id='recs';document.body.prepend(tabs);tabs.after(box);
+const form=[document.querySelector('main'),document.querySelector('footer')];
+const show=r=>{box.hidden=!r;form.forEach(e=>e.style.display=r?'none':'');bNew.setAttribute('aria-pressed',!r);bRec.setAttribute('aria-pressed',r);if(r)load()};
+let all=[];
+const fail=()=>{box.replaceChildren(el('p','','ต่อระบบไม่ได้ ลองใหม่อีกครั้ง'))};
+function load(){box.replaceChildren(el('p','','Loading…'));api({action:'list'}).then(r=>{if(!r.ok)return fail();all=r.list;list()}).catch(fail)}
+function list(){const q=el('input');q.placeholder='Search DC no. / supplier';q.setAttribute('aria-label',q.placeholder);const rows=el('div');
+const draw=()=>{const k=q.value.trim().toLowerCase(),hit=all.filter(x=>(x.no+' '+x.supplier).toLowerCase().includes(k));
+rows.replaceChildren(...hit.map(x=>{const b=el('button','rc');b.append(el('span','st',st(x.status)),el('b','',x.no),el('small','',[x.supplier,x.date,x.time].filter(Boolean).join(' · ')));b.onclick=()=>open(x.no);return b}));
+if(!hit.length)rows.append(el('p','','No records'))};q.oninput=draw;box.replaceChildren(q,rows);draw()}
+function open(no){box.replaceChildren(el('p','','Loading…'));api({action:'get',no}).then(r=>{if(!r.ok)return fail();const d=r.record;
+const back=el('button','','← Back');back.onclick=list;const card=el('div','rc');card.append(el('span','st',st(d.status)),el('b','',d.no));
+const kv=(a,b)=>{if(!b)return;const p=el('div','kv');p.append(el('span','',a),el('span','',b));card.append(p)};
+kv('Supplier',d.supplier);kv('Address',d.address);kv('Contact',[d.contact,d.contactTel].filter(Boolean).join(' · '));kv('Type',d.type);
+kv('Delivery',[d.date,d.time].filter(Boolean).join(' · '));kv('Driver',[d.driver,d.tel].filter(Boolean).join(' · '));kv('Plate',d.plate);
+kv('Total',(d.bags||0)+' bags · '+kg(d.grams||0));kv('Departed',[d.departed&&d.departed.slice(0,5),d.departedBy].filter(Boolean).join(' · '));kv('Arrived',[d.arrived&&d.arrived.slice(0,5),d.arrivedBy].filter(Boolean).join(' · '));
+kv('Requester',d.requester);kv('PR',d.pr);kv('PO',d.po);kv('Invoice',d.invoice);kv('Sales',d.sales);kv('Note',d.note);
+const items=d.items.map((i,n)=>{const c=el('div','rc');c.append(el('b','',(n+1)+'. '+(i.name||'-')),el('small','',[i.origin,i.lot&&'Lot '+i.lot,i.size].filter(Boolean).join(' · ')),el('small','',(i.pack||0)+' g × '+(i.bags||0)+' bags'),el('small','',[i.harvest&&'Harvest '+i.harvest,i.post,i.remark].filter(Boolean).join(' · ')));return c});
+box.replaceChildren(back,card,...items)}).catch(fail)}
+bNew.onclick=()=>show(false);bRec.onclick=()=>show(true);show(!sales)}
 </script></body></html>
