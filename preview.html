@@ -1,0 +1,16 @@
+<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ตัวอย่างมุมมองคนอื่น</title>
+<style>*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,sans-serif;background:#f3f6f5;color:#17211f}main{max-width:480px;margin:auto;padding:12px}
+.warn{background:#f7a23b;border-radius:8px;padding:8px 12px;font-size:14px}.box{background:#fff;border:1px solid #d8e1df;border-radius:14px;padding:14px;margin-top:12px}
+h1{font-size:18px;margin:0 0 8px}button{font:inherit;width:100%;padding:12px;border-radius:10px;border:1px solid #d8e1df;background:#fff;color:#17211f;margin-top:8px}.go{background:#0d5a4e;border-color:#0d5a4e;color:#fff;font-weight:600}
+input{font:inherit;width:100%;padding:10px;border:1px solid #d8e1df;border-radius:8px}small{color:#62716e}.row{display:flex;justify-content:space-between;gap:8px}[hidden]{display:none}</style></head><body><main>
+<div class="warn">ตัวอย่างหน้าจอ: คนที่ไม่ใช่ Sales (ข้อมูลสมมติ ยังไม่ใช่ระบบจริง)</div>
+<section class="box" id="card"><h1>📋 Delivery Confirmation</h1><small>การ์ดที่ขึ้นหลังพิม DC</small><button class="go" data-go="deny">กรอกฟอร์ม</button><button data-go="hist">ดูประวัติ</button></section>
+<section class="box" id="deny" hidden><h1>🔒 เฉพาะทีม Sales</h1>คุณดูประวัติได้อย่างเดียว<button class="go" data-go="hist">ดูประวัติ</button><button data-go="card">← กลับ</button></section>
+<section id="hist" hidden><div class="box"><h1>ประวัติ DC (ดูอย่างเดียว)</h1><input id="q" placeholder="ค้นหาเลข DC หรือ Supplier" aria-label="ค้นหา"></div><div id="list"></div><button data-go="card">← กลับ</button></section>
+</main><script>
+const D=[['DC26-12003','Sample Farm C','28/12/2026','40 bags / 20 kg'],['DC26-12002','Sample Farm B','26/12/2026','10 bags / 10 kg'],['DC26-12001','Sample Farm A','24/12/2026','120 bags / 120 kg']];
+const $=i=>document.getElementById(i);
+D.forEach(([n,f,d,t])=>{const e=document.createElement('div');e.className='box';e.innerHTML=`<div class="row"><b>${n}</b><small>📅 ${d}</small></div>${f}<br><small>${t}</small><button>📄 ดู PDF</button>`;e.querySelector('button').onclick=x=>x.target.textContent='ระบบจริงจะเปิด PDF ของใบนี้';$('list').append(e)});
+$('q').oninput=()=>[...$('list').children].forEach(e=>e.hidden=!e.textContent.toLowerCase().includes($('q').value.toLowerCase()));
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>['card','deny','hist'].forEach(i=>$(i).hidden=i!==b.dataset.go));
+</script></body></html>
