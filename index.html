@@ -59,12 +59,12 @@ footer{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:
 footer div{max-width:496px;margin:auto;display:flex;gap:12px;align-items:center;justify-content:space-between}.go{padding:12px 22px;font-weight:600}
 dialog{width:min(94vw,440px);border:0;border-radius:14px;padding:14px;background:var(--card);color:var(--ink)}
 pre{white-space:pre-wrap;font:14px/1.5 system-ui,sans-serif;background:var(--bg);padding:12px;border-radius:10px;max-height:55vh;overflow:auto}
-#sup textarea{width:100%;box-sizing:border-box;margin:8px 0;font:inherit;padding:10px;border:1px solid var(--line);border-radius:8px}#pmsg{margin:8px 0 0;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
+#shot{width:100%;border:1px solid var(--line);margin-top:10px}#shot[hidden]{display:none}button:disabled{opacity:.55}#sup textarea{width:100%;box-sizing:border-box;margin:8px 0;font:inherit;padding:10px;border:1px solid var(--line);border-radius:8px}#pmsg{margin:8px 0 0;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
 </style></head><body><main>
 <header><div><h1>Delivery Confirmation</h1><small>Cannabis Flower Purchasing · Thai Stick Co., Ltd.</small></div></header>
-<div class="demo">ร่างทดลอง: ส่งสรุปเข้าแชทได้ แต่ยังไม่บันทึกลง Sheet และไม่มีลายเซ็น<br><small id="hello"></small></div>
+<div class="demo">ร่างทดลอง: ยังไม่บันทึกลง Sheet และไม่มีลายเซ็น<br><small id="hello"></small></div>
 <details id="sup" open><summary>📋 Paste from Supplier</summary><textarea id="paste" rows="5" aria-label="Supplier message" placeholder="Paste the supplier's reply here"></textarea><div class="seg"><button type="button" id="fill" class="go">Fill form</button><button type="button" id="tpl">Copy template</button></div><p id="pmsg" role="status"></p></details>
-<details id="hist"><summary></summary><div id="list"></div></details>
+<details id="hist" hidden><summary></summary><div id="list"></div></details>
 <form id="f" novalidate>
 <section><h2>1. Delivery</h2>
 <label>Delivery Confirmation No.<input id="no"></label>
@@ -87,7 +87,7 @@ pre{white-space:pre-wrap;font:14px/1.5 system-ui,sans-serif;background:var(--bg)
 <input type="hidden" id="by"><div class="who" id="who"></div><img id="sig" alt="Signature" hidden></section>
 </form></main>
 <footer><div><span><small>Total</small><br><b id="total">0 g</b></span><button class="go" id="go">Review &amp; Send</button></div></footer>
-<dialog id="dlg"><b>Summary for the group</b><pre id="sum"></pre><div class="seg"><button id="close">Back to edit</button><button id="copy">Copy text</button><button class="go" id="send">ส่งเข้าแชท</button><button id="save">Save record</button><button id="new">New form</button></div><button type="button" class="wide" id="pv">📄 Preview PDF</button><div id="paper" hidden></div><p class="m" id="msg"></p></dialog>
+<dialog id="dlg"><b>Summary for the group</b><pre id="sum"></pre><div class="seg"><button type="button" class="go" id="dl">⬇️ Download PDF</button><button type="button" id="copy">📋 Copy text</button></div><button type="button" class="wide" id="close">← กลับไปแก้</button><p class="m" id="msg" role="status"></p><div id="paper" hidden></div><img id="shot" alt="DC PDF" hidden><button id="save" hidden></button><button id="new" hidden></button><button id="pv" hidden></button></dialog>
 <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 <script>
 const $=i=>document.getElementById(i),KEY='dc-demo',F='ctel type no req dd dt farm addr contact driver tel car pr po inv note by'.split(' '),P=['name','size','wt','bags','origin','lot','harvest','remark'];
@@ -154,7 +154,7 @@ lines('📌 Driver Details',`Plate Number: ${o('car')}`,`Name: ${o('driver')}`,`
 o('type')&&`📌 Type: ${o('type')}`,
 lines(o('pr')&&`PR: ${o('pr')}`,o('po')&&`PO: ${o('po')}`,o('inv')&&`Invoice: ${o('inv')}`,o('note')&&`Note: ${o('note')}`,`Prepared by: ${person()[0]} (${person()[2]})`)
 ].filter(Boolean).join('\n\n');
-armed='';$('msg').textContent=revNote+'ยังไม่ได้ส่ง';$('paper').hidden=true;$('dlg').showModal()};
+armed='';$('msg').textContent=revNote;$('paper').hidden=true;$('dlg').showModal()};
 const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const box=on=>on?'☑\uFE0E':'☐\uFE0E';
 function landscape(html){
@@ -303,9 +303,23 @@ const LIFF_ID='2013385051-dNP39Ed5';
 const ready=window.liff?liff.init({liffId:LIFF_ID}).then(()=>{if(!liff.isLoggedIn()){liff.login();return}
 return liff.getProfile().then(p=>{$('hello').textContent='เข้าใช้โดย '+p.displayName})}):Promise.reject(new Error('โหลด LINE ไม่สำเร็จ'));
 ready.catch(e=>{$('hello').textContent='ยังไม่ได้เชื่อม LINE: '+e.message});
-$('send').onclick=async()=>{const b=$('send');b.disabled=true;
-try{await ready;if(!liff.isInClient())throw new Error('ต้องเปิดจากในแอป LINE');
-await liff.sendMessages([{type:'text',text:$('sum').textContent.slice(0,5000)}]);$('msg').textContent='ส่งเข้าแชทแล้ว ✅'}
-catch(e){$('msg').textContent='ส่งไม่สำเร็จ ('+e.message+') กด Copy text แล้ววางในแชทแทน'}
-b.disabled=false};
+const LIBS=[['https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js','sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H'],['https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js','sha384-qovJwSBbRDPP5cEjCp8S0UP66wrvnjaa60XMOGzTNanrThcrGfXfnZkvgY8N1KT3']];
+let libs=null,pdf=null,run=0;
+const loadLibs=()=>libs||(libs=Promise.all(LIBS.map(([src,sri])=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.integrity=sri;e.crossOrigin='anonymous';e.onload=ok;e.onerror=()=>{e.remove();no(new Error('โหลดตัวสร้าง PDF ไม่สำเร็จ'))};document.head.append(e)}))).catch(e=>{libs=null;throw e}));
+async function prep(){const me=++run,btn=$('dl'),q=$('paper');pdf=null;btn.disabled=true;btn.textContent='กำลังสร้าง PDF…';$('shot').hidden=true;
+const html=sheet(),name=($('no').value.trim()+' '+$('farm').value.trim()).replace(/[^\p{L}\p{M}\p{N} _-]+/gu,'').trim()+'.pdf';
+const box=document.createElement('div');box.style.cssText='position:absolute;left:-12000px;top:0;width:1123px';box.innerHTML=html;document.body.append(box);
+try{q.hidden=false;q.style.height='';q.innerHTML=html;await document.fonts.ready;if(me!==run)return;fitSheet(q.firstChild);scaleSheet(q);fitSheet(box.firstChild);
+await loadLibs();const c=await html2canvas(box.firstChild,{scale:2,backgroundColor:'#fff',windowWidth:1200});if(me!==run)return;
+const d=new jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4'}),k=Math.min(297/c.width,210/c.height),img=c.toDataURL('image/jpeg',.92);
+d.addImage(img,'JPEG',(297-c.width*k)/2,0,c.width*k,c.height*k);pdf={file:new File([d.output('blob')],name,{type:'application/pdf'}),img};btn.textContent='⬇️ Download PDF';btn.disabled=false}
+catch(e){if(me===run){$('msg').textContent=e.message;btn.textContent='ลองสร้าง PDF อีกครั้ง';btn.disabled=false}}
+finally{box.remove()}}
+const keep=()=>{const k=$('no').value.trim();if(!k)return;records[k]=JSON.parse(snap());try{localStorage.setItem(REC,JSON.stringify(records))}catch(e){}};
+$('go').addEventListener('click',()=>{if($('dlg').open)prep()});
+$('copy').addEventListener('click',keep);
+$('dl').onclick=async()=>{if(!pdf)return prep();keep();const f=pdf.file;
+if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}
+if(window.liff&&liff.isInClient&&liff.isInClient()){$('paper').hidden=true;$('shot').src=pdf.img;$('shot').hidden=false;$('msg').textContent='เครื่องนี้โหลด PDF จากใน LINE ไม่ได้ กดค้างที่รูปด้านล่างเพื่อบันทึก';return}
+const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)};
 </script></body></html>
