@@ -4,7 +4,7 @@
 .card{background:#fff;border-radius:16px;margin-top:8px;overflow:hidden;width:92%}.hd{background:#0d5a4e;color:#fff;padding:10px 16px;font-weight:700}.bd{padding:6px 16px 12px}
 .row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #e4ebe9}.row:last-child{border:0}small{color:#62716e;display:block}
 .tag{border-radius:20px;padding:2px 10px;font-size:13px;white-space:nowrap;font-weight:600}.w{background:#ffe7a3}.o{background:#cfe3ff}.d{background:#c9efce}
-button{font:inherit;width:100%;padding:11px;border-radius:10px;border:0;background:#0d5a4e;color:#fff;font-weight:600;margin-top:8px}button:disabled{background:#d8e1df;color:#62716e}</style></head><body><main>
+button{font:inherit;width:100%;padding:11px;border-radius:10px;border:0;background:#0d5a4e;color:#fff;font-weight:600;margin-top:8px}button:disabled{background:#d8e1df;color:#62716e}input{font:inherit;font-size:22px;width:100%;min-height:52px;text-align:center;border:1px solid #d8e1df;border-radius:10px;background:#fff;color:#17211f}button.alt{background:#fff;color:#17211f;border:1px solid #d8e1df}[hidden]{display:none}</style></head><body><main>
 <div class="warn">ตัวอย่างหน้าจอ ข้อมูลสมมติ ยังไม่ใช่ระบบจริง</div>
 <div class="me">DC status</div>
 <div class="card"><div class="hd">สถานะ DC ล่าสุด</div><div class="bd">
@@ -17,9 +17,14 @@ button{font:inherit;width:100%;padding:11px;border-radius:10px;border:0;backgrou
 <div class="row"><span>ออกจากต้นทาง</span><b>08:50</b></div><div class="row"><span>ถึงปลายทาง</span><b>10:35</b></div></div></div>
 <div class="card"><div class="hd">ฝั่ง Sales กดเปลี่ยนสถานะ (ลองกดได้)</div><div class="bd">
 <div class="row"><div><b>DC26-12003</b><small id="t">ยังไม่ออกจากต้นทาง</small></div><span class="tag w" id="tag">รอส่ง</span></div>
-<button id="b1">🚚 ออกจากต้นทางแล้ว</button><button id="b2" disabled>✅ ถึงแล้ว</button></div></div>
+<button id="b1">🚚 ออกจากต้นทางแล้ว</button><button id="b2" disabled>✅ ถึงแล้ว</button><div id="pick" hidden><label for="tm"><small id="lb"></small></label><input type="time" id="tm"><button id="ok">ยืนยันเวลา</button><button id="no" class="alt">ยกเลิก</button></div></div></div>
 </main><script>
-const $=i=>document.getElementById(i),now=()=>new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'});let left='';
-$('b1').onclick=()=>{left=now();$('t').textContent='ออก '+left;$('tag').textContent='ออกจากต้นทาง';$('tag').className='tag o';$('b1').disabled=true;$('b2').disabled=false};
-$('b2').onclick=()=>{$('t').textContent='ออก '+left+' · ถึง '+now();$('tag').textContent='ส่งแล้ว';$('tag').className='tag d';$('b2').disabled=true};
+const $=i=>document.getElementById(i),now=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};let left='',step=0;
+const ask=n=>{step=n;$('lb').textContent=n===1?'เวลาออกจากต้นทาง':'เวลาถึง';$('tm').value=now();$('pick').hidden=false;$('b1').hidden=$('b2').hidden=true};
+const close=()=>{$('pick').hidden=true;$('b1').hidden=$('b2').hidden=false};
+$('b1').onclick=()=>ask(1);$('b2').onclick=()=>ask(2);$('no').onclick=close;
+$('ok').onclick=()=>{const t=$('tm').value;if(!t)return;
+if(step===1){left=t;$('t').textContent='ออก '+t;$('tag').textContent='ออกจากต้นทาง';$('tag').className='tag o';$('b1').disabled=true;$('b2').disabled=false}
+else{$('t').textContent='ออก '+left+' · ถึง '+t;$('tag').textContent='ส่งแล้ว';$('tag').className='tag d';$('b2').disabled=true}
+close()};
 </script></body></html>
