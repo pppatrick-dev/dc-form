@@ -5,7 +5,7 @@
 <style>
 :root{--g:#0d5a4e;--t:#14b8b0;--o:#f7a23b;--bg:#f3f6f5;--card:#fff;--ink:#17211f;--mute:#62716e;--line:#d8e1df}
 @media(prefers-color-scheme:dark){:root{--bg:#0f1614;--card:#18221f;--ink:#e8efed;--mute:#9bada9;--line:#2e3d39}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}.a4,.a4 *{-webkit-text-size-adjust:none;text-size-adjust:none}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
 main{max-width:520px;margin:auto;padding:0 12px 110px}
 header{display:flex;gap:12px;align-items:center;padding:14px 0}header img{width:52px;height:52px;border-radius:10px}
 h1{font-size:19px;margin:0}small,.m{color:var(--mute);font-size:13px}
@@ -156,7 +156,7 @@ lines(o('pr')&&`PR: ${o('pr')}`,o('po')&&`PO: ${o('po')}`,o('inv')&&`Invoice: ${
 ].filter(Boolean).join('\n\n');
 armed='';$('msg').textContent=revNote+'ยังไม่ได้ส่ง';$('paper').hidden=true;$('dlg').showModal()};
 const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const box=on=>on?'☑':'☐';
+const box=on=>on?'☑\uFE0E':'☐\uFE0E';
 function landscape(html){
  const box_=document.createElement('div');box_.innerHTML=html;
  const a=box_.firstElementChild,[t,mx]=a.querySelectorAll('table'),K=7;
@@ -208,7 +208,8 @@ a.querySelectorAll('table td, .bx b').forEach(el=>{const wide=()=>el.scrollWidth
 const box=el.firstElementChild||el,r=document.createRange();r.selectNodeContents(el);shrink(el,()=>r.getBoundingClientRect().height>23||wide(),7)}});
 const p=a.querySelector('.bx p');if(p)shrink(p,()=>p.offsetHeight>80);
 const n=a.querySelector('.nt');if(n)shrink(n,()=>n.scrollHeight>n.clientHeight+1)}
-$('pv').onclick=()=>{const q=$('paper');q.hidden=!q.hidden;if(q.hidden)return;q.innerHTML=sheet();document.fonts.ready.then(()=>{fitSheet(q.firstChild);q.firstChild.style.zoom=q.clientWidth/1123})};
+function scaleSheet(q){const a=q.firstChild,k=q.clientWidth/1123;a.style.transformOrigin='0 0';a.style.transform=`scale(${k})`;q.style.height=Math.ceil(a.offsetHeight*k)+2+'px';q.style.overflow='hidden'}
+$('pv').onclick=()=>{const q=$('paper');q.hidden=!q.hidden;if(q.hidden)return;q.innerHTML=sheet();document.fonts.ready.then(()=>{fitSheet(q.firstChild);scaleSheet(q)})};
 $('close').onclick=()=>$('dlg').close();
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('sum').textContent);$('msg').textContent='Copied. You can paste it into LINE.'}catch(e){$('msg').textContent='Copy failed. Press and hold the text to select it.'}};
 const filled=()=>$('farm').value.trim()||items().some(i=>i.name||i.wt||i.bags);
