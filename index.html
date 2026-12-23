@@ -367,6 +367,11 @@ kv('Total',(d.bags||0)+' bags · '+kg(d.grams||0));kv('Departed',[d.departed&&d.
 kv('Requester',d.requester);kv('PR',d.pr);kv('PO',d.po);kv('Invoice',d.invoice);kv('Sales',d.sales);kv('Note',d.note);
 const items=d.items.map((i,n)=>{const c=el('div','rc');c.append(el('b','',(n+1)+'. '+(i.name||'-')),el('small','',[i.origin,i.lot&&'Lot '+i.lot,i.size].filter(Boolean).join(' · ')),el('small','',(i.pack||0)+' g × '+(i.bags||0)+' bags'),el('small','',[i.harvest&&'Harvest '+i.harvest,i.post,i.remark].filter(Boolean).join(' · ')));return c});
 const pdfBtn=el('button','rc','📄 View PDF');pdfBtn.onclick=()=>liff.openWindow?liff.openWindow({url:d.pdf,external:true}):window.open(d.pdf);
-box.replaceChildren(back,card,...items,...(d.pdf?[pdfBtn]:[]))}).catch(fail)}
+const editBtn=el('button','rc','✏️ Edit');editBtn.onclick=()=>{if(filled()&&!confirm('ฟอร์มที่กรอกค้างไว้จะถูกแทนที่ ต้องการแก้ใบนี้ไหม'))return;fillForm(toState(d));show(false);scrollTo(0,0)};
+box.replaceChildren(back,card,...(sales?[editBtn]:[]),...items,...(d.pdf?[pdfBtn]:[]))}).catch(fail)}
 bNew.onclick=()=>show(false);bRec.onclick=()=>show(true);show(!sales)}
+const fillForm=load;
+function toState(d){return{by:d.transport,
+f:{no:d.no,type:d.type,req:d.requester,dd:d.date,dt:d.time,farm:d.supplier,addr:d.address,contact:d.contact,ctel:d.contactTel,driver:d.driver,tel:d.tel,car:d.plate,pr:d.pr,po:d.po,inv:d.invoice,note:d.note,by:d.sales},
+items:d.items.map(i=>({name:i.name,size:i.size,wt:i.pack,bags:i.bags,origin:i.origin,lot:i.lot,harvest:i.harvest,remark:i.remark,post:i.post?i.post.split(', '):[]}))}}
 </script></body></html>
