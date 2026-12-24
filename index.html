@@ -233,29 +233,21 @@ armed='';load({f:{no:docNo(today),req:today},items:[{}]});lastAuto=$('no').value
 function start(s){let d=s&&s.f?s:null;if(!d)try{localStorage.removeItem(KEY)}catch(e){}
 F.forEach(i=>$(i).value=d?.f[i]||'');if(!$('req').value)$('req').value=today;if(!$('no').value||/^DC-\d{6}-01$/.test($('no').value))$('no').value=docNo($('req').value);lastAuto=$('no').value===docNo($('req').value)?$('no').value:'';
 setBy(d?.by||'Supplier');if(!PEOPLE.some(p=>p[0]===$('by').value))$('by').value='';syncType();showWho();(d?.items?.length?upgrade(d):[{}]).forEach(addItem);showList()}
-const TPL=`Delivery Date (วันส่ง วว/ดด/ปปปป):
-Delivery Time (เวลาถึง):
-Driver Name (ชื่อคนขับ):
-Driver Tel. (เบอร์คนขับ):
-Plate Number (ทะเบียนรถ):
+const TPL=`Supplier Name:
+Delivery Date:
+Delivery Time:
+Driver Name:
+Driver Tel. :
+Plate Number:
 
 Packing List:
-1. Product (สายพันธุ์):
+1. Product:
 
-* Batch Origin (เลข Batch ของฟาร์ม):
-* Size (Big / Small / Mixed):
-* Pack Size (g) (กรัมต่อถุง):
-* Bags (จำนวนถุง):
-* Harvest Date (วันเก็บเกี่ยว):
-
-
-2. Product (สายพันธุ์):
-
-* Batch Origin (เลข Batch ของฟาร์ม):
-* Size (Big / Small / Mixed):
-* Pack Size (g) (กรัมต่อถุง):
-* Bags (จำนวนถุง):
-* Harvest Date (วันเก็บเกี่ยว):`;
+* Batch Origin:
+* Size (Big/Small/Mixed):
+* Pack Size (g/bag):
+* Bags:
+* Harvest Date:`;
 const LABELS={farm:['Supplier / Farm','Supplier Name','Farm Name','Supplier'],addr:['Farm Location','Address'],contact:['Contact Person','Contact Name'],ctel:['Contact Phone No.','Contact Phone','Phone No.','Phone No','Phone'],dd:['Delivery Date','Expected Date'],dt:['Delivery Time','Expected Time','Est. Arrival Time','Arrival Time'],driver:['Driver Name'],tel:['Driver Contact','Driver Tel.','Driver Tel','Driver Phone'],car:['Plate Number','Vehicle No.','Vehicle No'],type:['Type'],pr:['PR No.','PR No'],po:['PO No.','PO No'],inv:['Invoice No.','Invoice No'],note:['Further Note','Note'],name:['Product / Strain','Product','Strain','Cultivar'],origin:['Batch Origin'],lot:['Batch / Lot No.','Batch / Lot','Batch No.','Batch','Lot No.','Lot'],harvest:['Harvest Date'],size:['Size / Grade','Size','Grade'],pack:['Pack Size','Volume per Bag'],bags:['Bags'],post:['Requirement'],remark:['Remarks','Remark'],anyName:['Name'],anyTel:['Tel.','Tel']};
 const esc_re=t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 const ALIAS=Object.entries(LABELS).flatMap(([k,a])=>a.map(t=>[t.toLowerCase(),k]));
