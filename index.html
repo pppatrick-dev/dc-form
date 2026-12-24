@@ -87,7 +87,7 @@ input,textarea,select{font-size:16px}details.post{background:none;border-radius:
 <input type="hidden" id="by"><div class="who" id="who"></div><img id="sig" alt="Signature" hidden></section>
 </form></main>
 <footer><p id="need" role="alert"></p><div><span><small>Total</small><br><b id="total">0 g</b></span><button class="go" id="go">ดูสรุป / PDF</button></div></footer>
-<dialog id="dlg"><b>Summary for the group</b><pre id="sum"></pre><div class="seg"><button type="button" class="go" id="dl">⬇️ Download PDF</button><button type="button" id="copy">📋 Copy text</button></div><button type="button" class="wide" id="close">← กลับไปแก้</button><p class="m" id="msg" role="status"></p><div id="paper" hidden></div><img id="shot" alt="DC PDF" hidden><button id="save" hidden></button><button id="new" hidden></button><button id="pv" hidden></button></dialog>
+<dialog id="dlg"><b>Summary for the group</b><pre id="sum"></pre><div class="seg"><button type="button" class="go" id="dl">🔗 Open PDF</button><button type="button" id="copy">📋 Copy text</button></div><button type="button" class="wide" id="close">← กลับไปแก้</button><p class="m" id="msg" role="status"></p><div id="paper" hidden></div><img id="shot" alt="DC PDF" hidden><button id="save" hidden></button><button id="new" hidden></button><button id="pv" hidden></button></dialog>
 <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 <script>
 const $=i=>document.getElementById(i),KEY='dc-demo',F='ctel type no req dd dt farm addr contact driver tel car pr po inv note by'.split(' '),P=['name','size','wt','bags','origin','lot','harvest','remark'];
@@ -310,7 +310,7 @@ const box=document.createElement('div');box.style.cssText='position:absolute;lef
 try{q.hidden=false;q.style.height='';q.innerHTML=html;await document.fonts.ready;if(me!==run)return;fitSheet(q.firstChild);scaleSheet(q);fitSheet(box.firstChild);
 await loadLibs();const c=await html2canvas(box.firstChild,{scale:2,backgroundColor:'#fff',windowWidth:1200});if(me!==run)return;
 const d=new jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4'}),k=Math.min(297/c.width,210/c.height),img=c.toDataURL('image/jpeg',.92);
-d.addImage(img,'JPEG',(297-c.width*k)/2,0,c.width*k,c.height*k);pdf={file:new File([d.output('blob')],name,{type:'application/pdf'}),img};btn.textContent='⬇️ Download PDF';btn.disabled=false}
+d.addImage(img,'JPEG',(297-c.width*k)/2,0,c.width*k,c.height*k);pdf={file:new File([d.output('blob')],name,{type:'application/pdf'}),img};btn.textContent='🔗 Open PDF';btn.disabled=false}
 catch(e){if(me===run){$('msg').textContent=e.message;btn.textContent='ลองสร้าง PDF อีกครั้ง';btn.disabled=false}}
 finally{box.remove()}}
 const keep=()=>{const k=$('no').value.trim();if(!k)return;records[k]=JSON.parse(snap());try{localStorage.setItem(REC,JSON.stringify(records))}catch(e){}};
@@ -337,14 +337,20 @@ toChat.onclick=async()=>{const t=$('sum').textContent+'\n\n📄 PDF (Sales): '+l
 try{if(!liff.isInClient())throw 0;await liff.sendMessages([{type:'text',text:t.slice(0,5000)}]);$('msg').textContent='ส่งเข้าแชทแล้ว ✅'}
 catch(e){try{await navigator.clipboard.writeText(t);$('msg').textContent='ส่งอัตโนมัติไม่ได้ คัดลอกข้อความพร้อมลิงก์แล้ว ไปวางในแชทได้เลย'}catch(x){$('msg').textContent='ลิงก์ PDF: '+link}}};
 $('go').addEventListener('click',()=>{toChat.hidden=true});
-const upload=async(no,file)=>{if(!canPdf||!file||sent===file)return;sent=file;$('msg').textContent='กำลังเก็บ PDF…';
-try{const r=await api({action:'pdf',no,data:await b64(file)});if(!r.ok)throw 0;link=r.url;toChat.hidden=false;$('msg').textContent='บันทึก '+no+' และเก็บ PDF แล้ว ✅'}
-catch(e){sent=null;$('msg').textContent='บันทึกแล้ว แต่เก็บ PDF ไม่สำเร็จ กดใหม่อีกครั้ง'}};
+let pending=null,linkFor=null;
+const upload=(no,file)=>{if(!canPdf||!file)return;if(sent===file)return pending;sent=file;return pending=(async()=>{$('msg').textContent='กำลังเก็บ PDF…';
+try{const r=await api({action:'pdf',no,data:await b64(file)});if(!r.ok)throw 0;link=r.url;linkFor=file;toChat.hidden=false;$('msg').textContent='บันทึก '+no+' และเก็บ PDF แล้ว ✅'}
+catch(e){sent=null;$('msg').textContent='บันทึกแล้ว แต่เก็บ PDF ไม่สำเร็จ กดใหม่อีกครั้ง'}})()};
 let owned='',suggested='';
 const suggest=async()=>{if(!canPdf||owned)return;const before=$('no').value;const r=await api({action:'next',date:$('req').value});if(r.ok&&!owned&&$('no').value===before){$('no').value=suggested=r.no;lastAuto='';update()}};
 $('req').addEventListener('change',()=>{if($('no').value===suggested)suggest()});
 const store=()=>{const file=pdf&&pdf.file;return api({action:'save',record:{...state(),edit:owned}}).then(r=>{if(!r.ok){$('msg').textContent=r.error==='taken'?'เลขนี้เพิ่งถูกใช้ กด ← กลับไปแก้ แล้วกด ดูสรุป / PDF อีกครั้ง':'บันทึกไม่สำเร็จ: '+r.error;return}owned=r.no.split('_Rev')[0];$('msg').textContent='บันทึก '+r.no+' แล้ว ✅';return upload(r.no,file)}).catch(()=>{$('msg').textContent='บันทึกไม่สำเร็จ ลองกดใหม่'})};
-$('dl').addEventListener('click',()=>{if(pdf)store()});$('copy').addEventListener('click',store);
+/* Sales: the PDF button saves, then opens that document's own link outside LINE, where it can be shared */
+const saveFile=$('dl').onclick;
+$('dl').onclick=async()=>{if(!pdf)return prep();if(!canPdf)return saveFile();keep();const f=pdf.file,b=$('dl'),label=b.textContent;
+if(linkFor!==f){b.disabled=true;b.textContent='กำลังเก็บ PDF…';await store();b.disabled=false;b.textContent=label}
+if(linkFor!==f||pdf?.file!==f)return;
+try{liff.openWindow({url:link,external:true})}catch(e){$('msg').textContent='ลิงก์ PDF: '+link}};$('copy').addEventListener('click',store);
 function recPage(sales){
 const css=document.createElement('style');css.textContent='#tabs{display:flex;gap:8px;max-width:520px;margin:0 auto;padding:12px 12px 0}#tabs button{flex:1}#tabs [aria-pressed=true]{background:var(--g);border-color:var(--g);color:#fff}#recs{max-width:520px;margin:0 auto;padding:12px}#recs input{width:100%;box-sizing:border-box}.rc{display:block;width:100%;text-align:left;margin-top:8px;padding:12px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;font:inherit}.rc b{font-size:16px}.rc small{display:block;color:var(--mute);margin-top:4px}.st{float:right;font-size:13px;color:var(--g);font-weight:700}.kv{display:flex;justify-content:space-between;gap:16px;padding:6px 0;border-bottom:1px solid var(--line)}.kv span:first-child{color:var(--mute);white-space:nowrap}.kv span:last-child{text-align:right}';document.head.append(css);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
