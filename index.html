@@ -229,9 +229,9 @@ const next={...records,[k]:JSON.parse(snap())};
 try{localStorage.setItem(REC,JSON.stringify(next))}catch(e){$('msg').textContent='Could not save in this browser.';return}
 records=next;armed='';showList();$('msg').textContent='Saved '+k+' (on this device only)'};
 $('new').onclick=()=>{if(filled()&&JSON.stringify(records[$('no').value.trim()])!==snap()&&armed!=='new'){armed='new';$('msg').textContent='This form is not saved. Tap again to start a new one.';return}
-armed='';load({f:{no:docNo(today)},items:[{}]});lastAuto=$('no').value;$('dlg').close();scrollTo(0,0)};
+armed='';load({f:{no:docNo(today),req:today},items:[{}]});lastAuto=$('no').value;$('dlg').close();scrollTo(0,0)};
 function start(s){let d=s&&s.f?s:null;if(!d)try{localStorage.removeItem(KEY)}catch(e){}
-F.forEach(i=>$(i).value=d?.f[i]||'');if(!$('no').value||/^DC-\d{6}-01$/.test($('no').value))$('no').value=docNo($('req').value);lastAuto=$('no').value===docNo($('req').value)?$('no').value:'';
+F.forEach(i=>$(i).value=d?.f[i]||'');if(!$('req').value)$('req').value=today;if(!$('no').value||/^DC-\d{6}-01$/.test($('no').value))$('no').value=docNo($('req').value);lastAuto=$('no').value===docNo($('req').value)?$('no').value:'';
 setBy(d?.by||'Supplier');if(!PEOPLE.some(p=>p[0]===$('by').value))$('by').value='';syncType();showWho();(d?.items?.length?upgrade(d):[{}]).forEach(addItem);showList()}
 const TPL=`Delivery Date (วันส่ง วว/ดด/ปปปป):
 Delivery Time (เวลาถึง):
