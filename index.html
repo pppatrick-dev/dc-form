@@ -319,7 +319,9 @@ const block=t=>{document.body.innerHTML='<div style="max-width:420px;margin:60px
 const wait=document.createElement('div');wait.id='wait';wait.style.cssText='position:fixed;inset:0;z-index:99;background:var(--card,#fff);color:var(--ink,#111);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;font-size:17px';wait.textContent='กำลังโหลด…';document.body.append(wait);
 const failed=()=>{if(!wait.isConnected)return;wait.textContent='ต่อระบบไม่ได้';const b=document.createElement('button');b.type='button';b.className='go';b.textContent='ลองใหม่';b.onclick=()=>location.reload();wait.append(b)};
 const slow=setTimeout(failed,30000);
-ready.then(()=>api({action:'whoami'})).then(r=>{clearTimeout(slow);if(r.error==='login')return;if(r.error!=='forbidden'&&!r.records)return failed();wait.remove();if(r.error==='forbidden')block('หน้านี้เฉพาะสมาชิกกลุ่มทีมงานครับ');else if(r.records){canPdf=!!r.sales;me=r.sales?r.nick||'':'';window.TEAM=r.team||{};pinSet=!!r.pinSet;pickMe();recPage(r.sales);suggest();const q=new URLSearchParams(location.search);if(q.get('tab')==='records'&&!q.get('no'))document.querySelector('#tabs button:nth-child(2)')?.click()}}).catch(failed);
+/* a records link asks for its data together with "who am I", instead of waiting for that answer first */
+const early={};const once=body=>{const k=JSON.stringify(body),p=early[k];delete early[k];return p||api(body)};
+ready.then(()=>{const q=new URLSearchParams(location.search);if(q.get('tab')==='records'){const body=q.get('no')?{action:'get',no:q.get('no')}:{action:'list'},p=api(body);p.catch(()=>{});early[JSON.stringify(body)]=p}return api({action:'whoami'})}).then(r=>{clearTimeout(slow);if(r.error==='login')return;if(r.error!=='forbidden'&&!r.records)return failed();wait.remove();if(r.error==='forbidden')block('หน้านี้เฉพาะสมาชิกกลุ่มทีมงานครับ');else if(r.records){canPdf=!!r.sales;me=r.sales?r.nick||'':'';window.TEAM=r.team||{};pinSet=!!r.pinSet;pickMe();recPage(r.sales);suggest();const q=new URLSearchParams(location.search);if(q.get('tab')==='records'&&!q.get('no'))document.querySelector('#tabs button:nth-child(2)')?.click()}}).catch(failed);
 applyRev=()=>'';
 const showForm=$('go').onclick;
 $('go').onclick=async()=>{const b=$('go'),label=b.textContent;b.disabled=true;b.textContent='กำลังเช็ค…';
@@ -359,12 +361,12 @@ const form=[document.querySelector('main'),document.querySelector('footer')];
 const show=(r,keepBox)=>{box.hidden=!r;form.forEach(e=>e.style.display=r?'none':'');bNew.setAttribute('aria-pressed',!r);bRec.setAttribute('aria-pressed',r);if(r&&!keepBox)load()};
 let all=[];
 const fail=()=>{box.replaceChildren(el('p','','ต่อระบบไม่ได้ ลองใหม่อีกครั้ง'))};
-function load(){box.replaceChildren(el('p','','Loading…'));api({action:'list'}).then(r=>{if(!r.ok)return fail();all=r.list;list()}).catch(fail)}
+function load(){box.replaceChildren(el('p','','Loading…'));once({action:'list'}).then(r=>{if(!r.ok)return fail();all=r.list;list()}).catch(fail)}
 function list(){const q=el('input');q.placeholder='Search DC no. / supplier';q.setAttribute('aria-label',q.placeholder);const rows=el('div');
 const draw=()=>{const k=q.value.trim().toLowerCase(),hit=all.filter(x=>(x.no+' '+x.supplier).toLowerCase().includes(k));
 rows.replaceChildren(...hit.map(x=>{const b=el('button','rc');b.append(el('b','',x.no),el('small','',[x.supplier,x.date,x.time].filter(Boolean).join(' · ')));b.onclick=()=>open(x.no);return b}));
 if(!hit.length)rows.append(el('p','','No records'))};q.oninput=draw;box.replaceChildren(q,rows);draw()}
-function open(no){box.replaceChildren(el('p','','Loading…'));api({action:'get',no}).then(r=>{if(!r.ok)return fail();const d=r.record;
+function open(no){box.replaceChildren(el('p','','Loading…'));once({action:'get',no}).then(r=>{if(!r.ok)return fail();const d=r.record;
 const back=el('button','','← Back');back.onclick=()=>all.length?list():load();const card=el('div','rc');card.append(el('b','',d.no));
 const kv=(a,b)=>{if(!b)return;const p=el('div','kv');p.append(el('span','',a),el('span','',b));card.append(p)};
 kv('Supplier',d.supplier);kv('Address',d.address);kv('Contact',[d.contact,d.contactTel].filter(Boolean).join(' · '));kv('Type',d.type);
