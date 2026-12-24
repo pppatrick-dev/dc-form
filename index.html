@@ -62,7 +62,7 @@ pre{white-space:pre-wrap;font:14px/1.5 system-ui,sans-serif;background:var(--bg)
 #shot{width:100%;border:1px solid var(--line);margin-top:10px}#shot[hidden]{display:none}button:disabled{opacity:.55}#sup textarea{width:100%;box-sizing:border-box;margin:8px 0;font:inherit;padding:10px;border:1px solid var(--line);border-radius:8px}#pmsg{margin:8px 0 0;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
 input,textarea,select{font-size:16px}details.post{background:none;border-radius:0;border-width:1px 0 0;border-style:solid;padding:8px 0 0}#need{margin:0 auto 6px;max-width:496px;color:#e0533d;font-size:14px;font-weight:600}#need:empty{display:none}</style></head><body><main>
 <header><div><h1>Delivery Confirmation</h1><small>Cannabis Flower Purchasing · Thai Stick Co., Ltd.</small></div></header>
-<div class="demo">ร่างทดลอง: ยังไม่บันทึกลง Sheet และไม่มีลายเซ็น<br><small id="hello"></small></div>
+<div class="demo" style="display:none">ร่างทดลอง: ยังไม่บันทึกลง Sheet และไม่มีลายเซ็น<br><small id="hello"></small></div>
 <details id="sup" open><summary>📋 Paste from Supplier</summary><textarea id="paste" rows="5" aria-label="Supplier message" placeholder="Paste the supplier's reply here"></textarea><div class="seg"><button type="button" id="fill" class="go">Fill form</button><button type="button" id="tpl">Copy template</button></div><p id="pmsg" role="status"></p></details>
 <details id="hist" hidden><summary></summary><div id="list"></div></details>
 <form id="f" novalidate>
@@ -323,7 +323,11 @@ const API='https://script.google.com/macros/s/AKfycbwW_u-K9rzxBotnBkGBuKqDlPhGi7
 const api=async body=>{await ready;const r=await (await fetch(API,{method:'POST',body:JSON.stringify({...body,idToken:liff.getIDToken()}),keepalive:body.action!=='pdf'})).json();
 if(r.error==='login'){liff.logout();liff.login()}return r};
 const block=t=>{document.body.innerHTML='<div style="max-width:420px;margin:60px auto;padding:24px;text-align:center;font-size:17px"><p></p></div>';document.body.querySelector('p').textContent=t};
-ready.then(()=>api({action:'whoami'})).then(r=>{if(r.error==='forbidden')block('หน้านี้เฉพาะสมาชิกกลุ่มทีมงานครับ');else if(r.records){canPdf=!!r.sales;me=r.sales?r.nick||'':'';window.TEAM=r.team||{};pinSet=!!r.pinSet;pickMe();recPage(r.sales);suggest();const q=new URLSearchParams(location.search);if(q.get('tab')==='records'&&!q.get('no'))document.querySelector('#tabs button:nth-child(2)')?.click()}}).catch(()=>{});
+/* cover the page until the system has answered, so nobody types into a form that is not connected */
+const wait=document.createElement('div');wait.id='wait';wait.style.cssText='position:fixed;inset:0;z-index:99;background:var(--card,#fff);color:var(--ink,#111);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;font-size:17px';wait.textContent='กำลังโหลด…';document.body.append(wait);
+const failed=()=>{if(!wait.isConnected)return;wait.textContent='ต่อระบบไม่ได้';const b=document.createElement('button');b.type='button';b.className='go';b.textContent='ลองใหม่';b.onclick=()=>location.reload();wait.append(b)};
+const slow=setTimeout(failed,30000);
+ready.then(()=>api({action:'whoami'})).then(r=>{clearTimeout(slow);if(r.error==='login')return;if(r.error!=='forbidden'&&!r.records)return failed();wait.remove();if(r.error==='forbidden')block('หน้านี้เฉพาะสมาชิกกลุ่มทีมงานครับ');else if(r.records){canPdf=!!r.sales;me=r.sales?r.nick||'':'';window.TEAM=r.team||{};pinSet=!!r.pinSet;pickMe();recPage(r.sales);suggest();const q=new URLSearchParams(location.search);if(q.get('tab')==='records'&&!q.get('no'))document.querySelector('#tabs button:nth-child(2)')?.click()}}).catch(failed);
 applyRev=()=>'';
 const showForm=$('go').onclick;
 $('go').onclick=async()=>{const b=$('go'),label=b.textContent;b.disabled=true;b.textContent='กำลังเช็ค…';
@@ -375,7 +379,15 @@ kv('Supplier',d.supplier);kv('Address',d.address);kv('Contact',[d.contact,d.cont
 kv('Delivery',[d.date,d.time].filter(Boolean).join(' · '));kv('Driver',[d.driver,d.tel].filter(Boolean).join(' · '));kv('Plate',d.plate);
 kv('Total',(d.bags||0)+' bags · '+kg(d.grams||0));
 kv('Request Date',d.requester);kv('PR',d.pr);kv('PO',d.po);kv('Invoice',d.invoice);kv('Sales',d.sales);kv('Note',d.note);
-const items=d.items.map((i,n)=>{const c=el('div','rc');c.append(el('b','',(n+1)+'. '+(i.name||'-')),el('small','',[i.origin,i.lot&&'Lot '+i.lot,i.size].filter(Boolean).join(' · ')),el('small','',(i.pack||0)+' g × '+(i.bags||0)+' bags'),el('small','',[i.harvest&&'Harvest '+i.harvest,i.post,i.remark].filter(Boolean).join(' · ')));return c});
+const items=d.items.map((i,n)=>{const c=el('div','rc');const num=v=>Number(String(v||0).replace(/,/g,''));
+const head=el('b','',(n+1)+'. '+(i.name||'-'));const sub=el('small','',[i.origin,i.lot&&'Lot '+i.lot,i.size].filter(Boolean).join(' · '));
+const sum=el('div','',num(i.bags).toLocaleString('en-US')+' bags · '+(num(i.pack)*num(i.bags)/1000).toLocaleString('en-US')+' kg');sum.style.cssText='font-size:18px;font-weight:700;color:var(--g);margin-top:8px';
+const each=el('small','',num(i.pack).toLocaleString('en-US')+' g per bag');
+const req=el('div');req.style.cssText='display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px';const lbl=el('small','','Requirements:');lbl.style.margin='0';req.append(lbl);
+const ticks=String(i.post||'').split(', ').filter(Boolean);
+ticks.forEach(t=>{const chip=el('span','','✓ '+t);chip.style.cssText='font-size:13px;padding:3px 10px;border-radius:20px;background:var(--g);color:#fff';req.append(chip)});
+if(!ticks.length)req.append(el('span','','–'));
+c.append(head,sub,sum,each,req);const extra=[i.harvest&&'Harvest '+i.harvest,i.remark].filter(Boolean).join(' · ');if(extra)c.append(el('small','',extra));return c});
 const pdfBtn=el('button','rc','📄 View PDF');pdfBtn.onclick=()=>liff.openWindow?liff.openWindow({url:d.pdf,external:true}):window.open(d.pdf);
 const editBtn=el('button','rc','✏️ Edit');editBtn.onclick=()=>{if(filled()&&!confirm('ฟอร์มที่กรอกค้างไว้จะถูกแทนที่ ต้องการแก้ใบนี้ไหม'))return;fillForm(toState(d));owned=d.no.split('_Rev')[0];show(false);scrollTo(0,0)};
 box.replaceChildren(back,card,...items,...(d.pdf?[pdfBtn]:[]),...(sales?[editBtn]:[]))}).catch(fail)}
@@ -411,4 +423,7 @@ try{const r=await api({action:'sign',pin,create});if(create&&(r.ok||r.error==='n
 if(r.ok){signature=await trim(r.image);pin1.value=pin2.value='';pinBox.close();signBtn.textContent='✅ เซ็นแล้ว';prep()}
 else if(r.error==='exists')askPin();else pinMsg.textContent=SIGN_ERR[r.error]||'เซ็นไม่สำเร็จ ลองใหม่'}
 catch(x){pinMsg.textContent='ต่อระบบไม่ได้ ลองใหม่'}finally{pinOk.disabled=false}};
+
+/* iPhone draws date and time boxes wider than their column unless the native look is switched off */
+{const c=document.createElement('style');c.textContent='input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;display:block;width:100%;min-width:0;max-width:100%;min-height:46px;box-sizing:border-box}input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and-time-value{text-align:left;margin:0}main div,main label{min-width:0}';document.head.append(c)}
 </script></body></html>
