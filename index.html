@@ -305,7 +305,7 @@ const LIBS=[['https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.mi
 let libs=null,pdf=null,run=0;
 const loadLibs=()=>libs||(libs=Promise.all(LIBS.map(([src,sri])=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.integrity=sri;e.crossOrigin='anonymous';e.onload=ok;e.onerror=()=>{e.remove();no(new Error('โหลดตัวสร้าง PDF ไม่สำเร็จ'))};document.head.append(e)}))).catch(e=>{libs=null;throw e}));
 async function prep(){const me=++run,btn=$('dl'),q=$('paper');pdf=null;btn.disabled=true;btn.textContent='กำลังสร้าง PDF…';$('shot').hidden=true;
-const html=sheet(),name=($('no').value.trim()+' '+$('farm').value.trim()).replace(/[^\p{L}\p{M}\p{N} _-]+/gu,'').trim()+'.pdf';
+const html=signed(sheet()),name=($('no').value.trim()+' '+$('farm').value.trim()).replace(/[^\p{L}\p{M}\p{N} _-]+/gu,'').trim()+'.pdf';
 const box=document.createElement('div');box.style.cssText='position:absolute;left:-12000px;top:0;width:1123px';box.innerHTML=html;document.body.append(box);
 try{q.hidden=false;q.style.height='';q.innerHTML=html;await document.fonts.ready;if(me!==run)return;fitSheet(q.firstChild);scaleSheet(q);fitSheet(box.firstChild);
 await loadLibs();const c=await html2canvas(box.firstChild,{scale:2,backgroundColor:'#fff',windowWidth:1200});if(me!==run)return;
@@ -323,7 +323,7 @@ const API='https://script.google.com/macros/s/AKfycbwW_u-K9rzxBotnBkGBuKqDlPhGi7
 const api=async body=>{await ready;const r=await (await fetch(API,{method:'POST',body:JSON.stringify({...body,idToken:liff.getIDToken()}),keepalive:body.action!=='pdf'})).json();
 if(r.error==='login'){liff.logout();liff.login()}return r};
 const block=t=>{document.body.innerHTML='<div style="max-width:420px;margin:60px auto;padding:24px;text-align:center;font-size:17px"><p></p></div>';document.body.querySelector('p').textContent=t};
-ready.then(()=>api({action:'whoami'})).then(r=>{if(r.error==='forbidden')block('ฟอร์มนี้เฉพาะทีม Sales ครับ ดูสถานะได้โดยพิมพ์ DC status ในแชท');else if(r.records){canPdf=!!r.sales;recPage(r.sales);suggest()}}).catch(()=>{});
+ready.then(()=>api({action:'whoami'})).then(r=>{if(r.error==='forbidden')block('ฟอร์มนี้เฉพาะทีม Sales ครับ ดูสถานะได้โดยพิมพ์ DC status ในแชท');else if(r.records){canPdf=!!r.sales;me=r.sales?r.nick||'':'';pinSet=!!r.pinSet;pickMe();recPage(r.sales);suggest()}}).catch(()=>{});
 applyRev=()=>'';
 const showForm=$('go').onclick;
 $('go').onclick=async()=>{const b=$('go'),label=b.textContent;b.disabled=true;b.textContent='กำลังเช็ค…';
@@ -377,4 +377,25 @@ const fillForm=load;
 function toState(d){return{by:d.transport,
 f:{no:d.no,type:d.type,req:d.requester,dd:d.date,dt:d.time,farm:d.supplier,addr:d.address,contact:d.contact,ctel:d.contactTel,driver:d.driver,tel:d.tel,car:d.plate,pr:d.pr,po:d.po,inv:d.invoice,note:d.note,by:d.sales},
 items:d.items.map(i=>({name:i.name,size:i.size,wt:i.pack,bags:i.bags,origin:i.origin,lot:i.lot,harvest:i.harvest,remark:i.remark,post:i.post?i.post.split(', '):[]}))}}
+
+/* sign: LINE login + own passcode, kept in memory for this document only */
+let me='',pinSet=false,signature='';
+function pickMe(){if(me&&!$('by').value){$('by').value=me;showWho();update()}}
+function signed(html){return signature?html.replace(/(<div class="sg"><b>Prepared by \(Sales\)<\/b>)/,'$1<div style="height:0;position:relative;z-index:1"><img src="'+signature+'" style="position:absolute;left:50%;transform:translateX(-50%);top:2px;max-height:50px;max-width:190px"></div>'):html}
+$('new').addEventListener('click',()=>{signature='';pickMe()});
+const signBtn=document.createElement('button');signBtn.type='button';signBtn.className='wide';signBtn.textContent='✍️ เซ็นชื่อ (Prepared by)';signBtn.hidden=true;$('close').before(signBtn);
+$('go').addEventListener('click',()=>{signature='';signBtn.textContent='✍️ เซ็นชื่อ (Prepared by)';signBtn.hidden=!(canPdf&&me&&$('by').value===me)});
+const pinBox=document.createElement('dialog');pinBox.innerHTML='<form method="dialog"><b></b><input type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="ตัวเลข 6 หลัก"><input type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="ใส่อีกครั้ง"><p class="m" role="status"></p><div class="seg"><button type="button">ยกเลิก</button><button type="submit" class="go">ตกลง</button></div></form>';document.body.append(pinBox);
+const [pin1,pin2]=pinBox.querySelectorAll('input'),pinTitle=pinBox.querySelector('b'),pinMsg=pinBox.querySelector('p'),[pinNo,pinOk]=pinBox.querySelectorAll('button');
+const askPin=()=>{pinTitle.textContent=pinSet?'ใส่ Passcode ของ '+me:'ตั้ง Passcode ใหม่ของ '+me+' (อย่าใช้รหัสมือถือหรือธนาคาร)';pin1.value=pin2.value='';pin2.hidden=pinSet;pinMsg.textContent='';if(!pinBox.open)pinBox.showModal()};
+signBtn.onclick=askPin;pinNo.onclick=()=>pinBox.close();
+const SIGN_ERR={wrong:'Passcode ไม่ถูกต้อง',locked:'ผิดเกิน 5 ครั้ง รอ 15 นาที',format:'ต้องเป็นตัวเลข 6 หลัก',nofile:'ตั้ง Passcode แล้ว แต่ยังไม่พบรูปลายเซ็นใน Drive'};
+pinBox.querySelector('form').onsubmit=async e=>{e.preventDefault();const pin=pin1.value,create=!pinSet;
+if(!/^\d{6}$/.test(pin)){pinMsg.textContent=SIGN_ERR.format;return}
+if(create&&pin!==pin2.value){pinMsg.textContent='สองช่องไม่ตรงกัน';return}
+pinOk.disabled=true;pinMsg.textContent='กำลังเช็ค…';
+try{const r=await api({action:'sign',pin,create});if(create&&(r.ok||r.error==='nofile'||r.error==='exists'))pinSet=true;
+if(r.ok){signature=r.image;pin1.value=pin2.value='';pinBox.close();signBtn.textContent='✅ เซ็นแล้ว';prep()}
+else if(r.error==='exists')askPin();else pinMsg.textContent=SIGN_ERR[r.error]||'เซ็นไม่สำเร็จ ลองใหม่'}
+catch(x){pinMsg.textContent='ต่อระบบไม่ได้ ลองใหม่'}finally{pinOk.disabled=false}};
 </script></body></html>
