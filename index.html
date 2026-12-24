@@ -323,7 +323,7 @@ const API='https://script.google.com/macros/s/AKfycbwW_u-K9rzxBotnBkGBuKqDlPhGi7
 const api=async body=>{await ready;const r=await (await fetch(API,{method:'POST',body:JSON.stringify({...body,idToken:liff.getIDToken()}),keepalive:body.action!=='pdf'})).json();
 if(r.error==='login'){liff.logout();liff.login()}return r};
 const block=t=>{document.body.innerHTML='<div style="max-width:420px;margin:60px auto;padding:24px;text-align:center;font-size:17px"><p></p></div>';document.body.querySelector('p').textContent=t};
-ready.then(()=>api({action:'whoami'})).then(r=>{if(r.error==='forbidden')block('ฟอร์มนี้เฉพาะทีม Sales ครับ ดูสถานะได้โดยพิมพ์ DC status ในแชท');else if(r.records){canPdf=!!r.sales;me=r.sales?r.nick||'':'';window.TEAM=r.team||{};pinSet=!!r.pinSet;pickMe();recPage(r.sales);suggest()}}).catch(()=>{});
+ready.then(()=>api({action:'whoami'})).then(r=>{if(r.error==='forbidden')block('ฟอร์มนี้เฉพาะทีม Sales ครับ ดูสถานะได้โดยพิมพ์ DC status ในแชท');else if(r.records){canPdf=!!r.sales;me=r.sales?r.nick||'':'';window.TEAM=r.team||{};pinSet=!!r.pinSet;pickMe();recPage(r.sales);suggest();if(new URLSearchParams(location.search).get('tab')==='records')document.querySelector('#tabs button:nth-child(2)')?.click()}}).catch(()=>{});
 applyRev=()=>'';
 const showForm=$('go').onclick;
 $('go').onclick=async()=>{const b=$('go'),label=b.textContent;b.disabled=true;b.textContent='กำลังเช็ค…';
