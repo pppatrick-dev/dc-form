@@ -367,11 +367,11 @@ const kv=(a,b)=>{if(!b)return;const p=el('div','kv');p.append(el('span','',a),el
 kv('Supplier',d.supplier);kv('Address',d.address);kv('Contact',[d.contact,d.contactTel].filter(Boolean).join(' · '));kv('Type',d.type);
 kv('Delivery',[d.date,d.time].filter(Boolean).join(' · '));kv('Driver',[d.driver,d.tel].filter(Boolean).join(' · '));kv('Plate',d.plate);
 kv('Total',(d.bags||0)+' bags · '+kg(d.grams||0));kv('Departed',[d.departed&&d.departed.slice(0,5),d.departedBy].filter(Boolean).join(' · '));kv('Arrived',[d.arrived&&d.arrived.slice(0,5),d.arrivedBy].filter(Boolean).join(' · '));
-kv('Requester',d.requester);kv('PR',d.pr);kv('PO',d.po);kv('Invoice',d.invoice);kv('Sales',d.sales);kv('Note',d.note);
+kv('Request Date',d.requester);kv('PR',d.pr);kv('PO',d.po);kv('Invoice',d.invoice);kv('Sales',d.sales);kv('Note',d.note);
 const items=d.items.map((i,n)=>{const c=el('div','rc');c.append(el('b','',(n+1)+'. '+(i.name||'-')),el('small','',[i.origin,i.lot&&'Lot '+i.lot,i.size].filter(Boolean).join(' · ')),el('small','',(i.pack||0)+' g × '+(i.bags||0)+' bags'),el('small','',[i.harvest&&'Harvest '+i.harvest,i.post,i.remark].filter(Boolean).join(' · ')));return c});
 const pdfBtn=el('button','rc','📄 View PDF');pdfBtn.onclick=()=>liff.openWindow?liff.openWindow({url:d.pdf,external:true}):window.open(d.pdf);
 const editBtn=el('button','rc','✏️ Edit');editBtn.onclick=()=>{if(filled()&&!confirm('ฟอร์มที่กรอกค้างไว้จะถูกแทนที่ ต้องการแก้ใบนี้ไหม'))return;fillForm(toState(d));owned=d.no.split('_Rev')[0];show(false);scrollTo(0,0)};
-box.replaceChildren(back,card,...(sales?[editBtn]:[]),...items,...(d.pdf?[pdfBtn]:[]))}).catch(fail)}
+box.replaceChildren(back,card,...items,...(d.pdf?[pdfBtn]:[]),...(sales?[editBtn]:[]))}).catch(fail)}
 bNew.onclick=()=>show(false);bRec.onclick=()=>show(true);show(!sales)}
 const fillForm=load;
 function toState(d){return{by:d.transport,
