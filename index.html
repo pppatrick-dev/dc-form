@@ -51,7 +51,7 @@ details{background:var(--card);border:1px solid var(--line);border-radius:12px;p
 .a4 tr.tot td{white-space:nowrap}
 .a4 table td:nth-child(9){white-space:nowrap}
 .a4 table td{white-space:nowrap;overflow:hidden;height:24px;box-sizing:border-box}.a4 .nt{overflow:hidden}
-.a4 .end{display:grid;grid-template-columns:1fr 280px;gap:24px}.a4 .end .sg{margin:8px 0 0}.a4 .end .sg .ln{height:42px}.a4 .end .sg img{height:40px}
+.a4 .end{display:grid;grid-template-columns:1fr 280px;gap:24px}.a4 .end .sg{margin:8px 0 0}.a4 .end .sg .ln{height:48px}.a4 .end .sg .ln img{height:auto;max-height:44px;max-width:90%;align-self:center}.a4 .end .sg{border:1.5px solid #0d5a4e}.a4 .end .sg>b{display:block;background:#e7f1ee;color:#0d5a4e;padding:4px;border-bottom:1.5px solid #0d5a4e}.a4 .end .sg .ln{border-bottom:1.5px solid #0d5a4e}.a4 .end .sg .pos{padding:3px;border-bottom:1.5px solid #0d5a4e}.a4 .end .sg .pos span{display:block;line-height:1.35}.a4 .end .sg .dt{text-align:left;padding:3px 8px}
 .del{padding:4px 10px;font-size:13px}.wide{width:100%;margin-top:10px}
 .who{display:grid;gap:8px;margin-top:8px}.who button{text-align:left}.who button[aria-pressed=true]{background:var(--g);border-color:var(--g);color:#fff}.who small{display:block;color:inherit;opacity:.8}.who.bad{outline:2px solid #e0533d}
 #sig{display:block;width:100%;max-width:300px;margin:10px auto 0;background:#fff;border-radius:8px}#sig[hidden]{display:none}
@@ -198,7 +198,7 @@ ${all.map((i,n)=>`<tr><td align="center">${n+1}</td><td>${esc(i.name)}</td><td>$
 <table class="mx"><colgroup><col style="width:30px"><col style="width:188px">${'<col>'.repeat(7)}</colgroup><tr><th rowspan="2">No.</th><th rowspan="2">Post-Harvest</th><th colspan="7">Requirement</th></tr><tr>${KEYS.map(k=>`<th>${k}</th>`).join('')}</tr>
 ${(rows.length?rows:[{post:[]}]).map((i,n)=>`<tr><td align="center">${n+1}</td><td>${esc(i.name)}</td>${KEYS.map(k=>`<td align="center">${i.post.includes(k)?'<b>✓</b>':'–'}</td>`).join('')}</tr>`).join('')}</table>
 <h3>Further Note</h3><div class="nt">${v('note')}</div>
-<div class="sg"><b>Prepared by (Sales)</b><div class="ln"></div><div>${p?esc(p[0]):''}</div><div>${p?p[2]:''}</div><div>Date: ${dmy($('req').value)}</div></div></div>`}
+<div class="sg"><b>Prepared by (Sales)</b><div class="ln"></div><div class="pos"><span>${p?esc(p[0]):''}</span><span>${p?p[2]:''}</span></div><div class="dt">Date: ${dmy($('req').value)}</div></div></div>`}
 const sheet=()=>landscape(portrait());
 function fitSheet(a){
 const shrink=(el,over,min=6.5)=>{let f=parseFloat(getComputedStyle(el).fontSize);while(over()&&f>min)el.style.fontSize=(f-=.5)+'px';return over()};
@@ -381,7 +381,7 @@ items:d.items.map(i=>({name:i.name,size:i.size,wt:i.pack,bags:i.bags,origin:i.or
 /* sign: LINE login + own passcode, kept in memory for this document only */
 let me='',pinSet=false,signature='';
 function pickMe(){if(me&&!$('by').value){$('by').value=me;showWho();update()}}
-function signed(html){return signature?html.replace(/(<div class="sg"><b>Prepared by \(Sales\)<\/b>)/,'$1<div style="height:0;position:relative;z-index:1"><img src="'+signature+'" style="position:absolute;left:50%;transform:translateX(-50%);top:2px;max-height:50px;max-width:190px"></div>'):html}
+function signed(html){return signature?html.replace(/(<div class="sg">[\s\S]*?<div class="ln">)/,'$1<img src="'+signature+'">'):html}
 $('new').addEventListener('click',()=>{signature='';pickMe()});
 const signBtn=document.createElement('button');signBtn.type='button';signBtn.className='wide';signBtn.textContent='✍️ เซ็นชื่อ (Prepared by)';signBtn.hidden=true;$('close').before(signBtn);
 $('go').addEventListener('click',()=>{signature='';signBtn.textContent='✍️ เซ็นชื่อ (Prepared by)';signBtn.hidden=!(canPdf&&me&&$('by').value===me)});
