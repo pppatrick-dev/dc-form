@@ -125,7 +125,7 @@ function update(){[...$('items').children].forEach((d,n)=>{d.querySelector('b').
 function setBy(v){by=v;document.querySelectorAll('[data-by]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.by===v))}
 document.querySelectorAll('[data-by]').forEach(b=>b.onclick=()=>{setBy(b.dataset.by);update()});
 $('f').oninput=e=>{if(e.target.tagName==='SELECT')return;if(e.target.id==='req'&&$('no').value===lastAuto)$('no').value=lastAuto=docNo($('req').value);e.target.classList.remove('bad');$('need').textContent='';update()};$('f').onsubmit=e=>e.preventDefault();$('add').onclick=()=>addItem();
-const PEOPLE=[['Phil','Phil','Sales Manager',''],['Day','Day','Senior Sales',''],['Patrick','Patrick','Sales Associate','']];
+const PEOPLE=[['Phil','Phil','Sales Manager',''],['Day','Day','Senior Sales',''],['Patrick','Patrick','Sales Associate',''],['Supparat','Supparat','Operation Officer (Project)','']];
 const person=()=>PEOPLE.find(p=>p[0]===$('by').value);
 function showWho(){const p=person();$('sig').hidden=true;[...$('who').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.n===$('by').value))}
 PEOPLE.forEach(([n,nick,role])=>{const b=document.createElement('button');b.type='button';b.dataset.n=n;b.innerHTML=`<b>${nick}</b> · ${role}`;b.onclick=()=>{$('by').value=n;$('who').classList.remove('bad');$('need').textContent='';showWho();update()};$('who').append(b)});
@@ -323,7 +323,7 @@ const API='https://script.google.com/macros/s/AKfycbwW_u-K9rzxBotnBkGBuKqDlPhGi7
 const api=async body=>{await ready;const r=await (await fetch(API,{method:'POST',body:JSON.stringify({...body,idToken:liff.getIDToken()}),keepalive:body.action!=='pdf'})).json();
 if(r.error==='login'){liff.logout();liff.login()}return r};
 const block=t=>{document.body.innerHTML='<div style="max-width:420px;margin:60px auto;padding:24px;text-align:center;font-size:17px"><p></p></div>';document.body.querySelector('p').textContent=t};
-ready.then(()=>api({action:'whoami'})).then(r=>{if(r.error==='forbidden')block('ฟอร์มนี้เฉพาะทีม Sales ครับ ดูสถานะได้โดยพิมพ์ DC status ในแชท');else if(r.records){canPdf=!!r.sales;me=r.sales?r.nick||'':'';window.TEAM=r.team||{};pinSet=!!r.pinSet;pickMe();recPage(r.sales);suggest();if(new URLSearchParams(location.search).get('tab')==='records')document.querySelector('#tabs button:nth-child(2)')?.click()}}).catch(()=>{});
+ready.then(()=>api({action:'whoami'})).then(r=>{if(r.error==='forbidden')block('หน้านี้เฉพาะสมาชิกกลุ่มทีมงานครับ');else if(r.records){canPdf=!!r.sales;me=r.sales?r.nick||'':'';window.TEAM=r.team||{};pinSet=!!r.pinSet;pickMe();recPage(r.sales);suggest();const q=new URLSearchParams(location.search);if(q.get('tab')==='records'&&!q.get('no'))document.querySelector('#tabs button:nth-child(2)')?.click()}}).catch(()=>{});
 applyRev=()=>'';
 const showForm=$('go').onclick;
 $('go').onclick=async()=>{const b=$('go'),label=b.textContent;b.disabled=true;b.textContent='กำลังเช็ค…';
@@ -333,9 +333,11 @@ catch(e){$('need').textContent='ต่อระบบไม่ได้ ลอ�
 let canPdf=false,sent=null,link='';
 const b64=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.onerror=no;r.readAsDataURL(f)});
 const toChat=document.createElement('button');toChat.type='button';toChat.className='wide go';toChat.textContent='💬 Send to chat';toChat.hidden=true;$('close').before(toChat);
-toChat.onclick=async()=>{const t=$('sum').textContent+'\n\n📄 PDF (Sales): '+link;
+toChat.onclick=async()=>{const t=cf();
 try{if(!liff.isInClient())throw 0;await liff.sendMessages([{type:'text',text:t.slice(0,5000)}]);$('msg').textContent='ส่งเข้าแชทแล้ว ✅'}
-catch(e){try{await navigator.clipboard.writeText(t);$('msg').textContent='ส่งอัตโนมัติไม่ได้ คัดลอกข้อความพร้อมลิงก์แล้ว ไปวางในแชทได้เลย'}catch(x){$('msg').textContent='ลิงก์ PDF: '+link}}};
+catch(e){try{await navigator.clipboard.writeText(t);$('msg').textContent='ส่งอัตโนมัติไม่ได้ คัดลอกแล้ว ไปวางในกลุ่มได้เลย'}catch(x){$('msg').textContent='พิมในกลุ่ม: '+t}}};
+const cf=()=>$('no').value.trim().split('_Rev')[0].toUpperCase()+' CF';
+$('copy').onclick=async()=>{const t=cf();try{await navigator.clipboard.writeText(t);$('msg').textContent='คัดลอก "'+t+'" แล้ว ไปวางในกลุ่มได้เลย'}catch(e){$('msg').textContent='พิมในกลุ่ม: '+t}};
 $('go').addEventListener('click',()=>{toChat.hidden=true});
 let pending=null,linkFor=null;
 const upload=(no,file)=>{if(!canPdf||!file)return;if(sent===file)return pending;sent=file;return pending=(async()=>{$('msg').textContent='กำลังเก็บ PDF…';
@@ -354,31 +356,31 @@ try{liff.openWindow({url:link,external:true})}catch(e){$('msg').textContent='ล
 function recPage(sales){
 const css=document.createElement('style');css.textContent='#tabs{display:flex;gap:8px;max-width:520px;margin:0 auto;padding:12px 12px 0}#tabs button{flex:1}#tabs [aria-pressed=true]{background:var(--g);border-color:var(--g);color:#fff}#recs{max-width:520px;margin:0 auto;padding:12px}#recs input{width:100%;box-sizing:border-box}.rc{display:block;width:100%;text-align:left;margin-top:8px;padding:12px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;font:inherit}.rc b{font-size:16px}.rc small{display:block;color:var(--mute);margin-top:4px}.st{float:right;font-size:13px;color:var(--g);font-weight:700}.kv{display:flex;justify-content:space-between;gap:16px;padding:6px 0;border-bottom:1px solid var(--line)}.kv span:first-child{color:var(--mute);white-space:nowrap}.kv span:last-child{text-align:right}';document.head.append(css);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
-const EN={'รอส่ง':'Scheduled','ออกจากต้นทาง':'On the way','ส่งแล้ว':'Delivered'},st=s=>EN[s]||s||'Scheduled';
 const kg=g=>Number(String(g).replace(/,/g,''))/1000+' kg';
 const tabs=el('nav');tabs.id='tabs';const bNew=el('button','','New DC'),bRec=el('button','','Records');if(sales)tabs.append(bNew,bRec);
 const box=el('div');box.id='recs';document.body.prepend(tabs);tabs.after(box);
 const form=[document.querySelector('main'),document.querySelector('footer')];
-const show=r=>{box.hidden=!r;form.forEach(e=>e.style.display=r?'none':'');bNew.setAttribute('aria-pressed',!r);bRec.setAttribute('aria-pressed',r);if(r)load()};
+const show=(r,keepBox)=>{box.hidden=!r;form.forEach(e=>e.style.display=r?'none':'');bNew.setAttribute('aria-pressed',!r);bRec.setAttribute('aria-pressed',r);if(r&&!keepBox)load()};
 let all=[];
 const fail=()=>{box.replaceChildren(el('p','','ต่อระบบไม่ได้ ลองใหม่อีกครั้ง'))};
 function load(){box.replaceChildren(el('p','','Loading…'));api({action:'list'}).then(r=>{if(!r.ok)return fail();all=r.list;list()}).catch(fail)}
 function list(){const q=el('input');q.placeholder='Search DC no. / supplier';q.setAttribute('aria-label',q.placeholder);const rows=el('div');
 const draw=()=>{const k=q.value.trim().toLowerCase(),hit=all.filter(x=>(x.no+' '+x.supplier).toLowerCase().includes(k));
-rows.replaceChildren(...hit.map(x=>{const b=el('button','rc');b.append(el('span','st',st(x.status)),el('b','',x.no),el('small','',[x.supplier,x.date,x.time].filter(Boolean).join(' · ')));b.onclick=()=>open(x.no);return b}));
+rows.replaceChildren(...hit.map(x=>{const b=el('button','rc');b.append(el('b','',x.no),el('small','',[x.supplier,x.date,x.time].filter(Boolean).join(' · ')));b.onclick=()=>open(x.no);return b}));
 if(!hit.length)rows.append(el('p','','No records'))};q.oninput=draw;box.replaceChildren(q,rows);draw()}
 function open(no){box.replaceChildren(el('p','','Loading…'));api({action:'get',no}).then(r=>{if(!r.ok)return fail();const d=r.record;
-const back=el('button','','← Back');back.onclick=list;const card=el('div','rc');card.append(el('span','st',st(d.status)),el('b','',d.no));
+const back=el('button','','← Back');back.onclick=()=>all.length?list():load();const card=el('div','rc');card.append(el('b','',d.no));
 const kv=(a,b)=>{if(!b)return;const p=el('div','kv');p.append(el('span','',a),el('span','',b));card.append(p)};
 kv('Supplier',d.supplier);kv('Address',d.address);kv('Contact',[d.contact,d.contactTel].filter(Boolean).join(' · '));kv('Type',d.type);
 kv('Delivery',[d.date,d.time].filter(Boolean).join(' · '));kv('Driver',[d.driver,d.tel].filter(Boolean).join(' · '));kv('Plate',d.plate);
-kv('Total',(d.bags||0)+' bags · '+kg(d.grams||0));kv('Departed',[d.departed&&d.departed.slice(0,5),d.departedBy].filter(Boolean).join(' · '));kv('Arrived',[d.arrived&&d.arrived.slice(0,5),d.arrivedBy].filter(Boolean).join(' · '));
+kv('Total',(d.bags||0)+' bags · '+kg(d.grams||0));
 kv('Request Date',d.requester);kv('PR',d.pr);kv('PO',d.po);kv('Invoice',d.invoice);kv('Sales',d.sales);kv('Note',d.note);
 const items=d.items.map((i,n)=>{const c=el('div','rc');c.append(el('b','',(n+1)+'. '+(i.name||'-')),el('small','',[i.origin,i.lot&&'Lot '+i.lot,i.size].filter(Boolean).join(' · ')),el('small','',(i.pack||0)+' g × '+(i.bags||0)+' bags'),el('small','',[i.harvest&&'Harvest '+i.harvest,i.post,i.remark].filter(Boolean).join(' · ')));return c});
 const pdfBtn=el('button','rc','📄 View PDF');pdfBtn.onclick=()=>liff.openWindow?liff.openWindow({url:d.pdf,external:true}):window.open(d.pdf);
 const editBtn=el('button','rc','✏️ Edit');editBtn.onclick=()=>{if(filled()&&!confirm('ฟอร์มที่กรอกค้างไว้จะถูกแทนที่ ต้องการแก้ใบนี้ไหม'))return;fillForm(toState(d));owned=d.no.split('_Rev')[0];show(false);scrollTo(0,0)};
 box.replaceChildren(back,card,...items,...(d.pdf?[pdfBtn]:[]),...(sales?[editBtn]:[]))}).catch(fail)}
-bNew.onclick=()=>show(false);bRec.onclick=()=>show(true);show(!sales)}
+bNew.onclick=()=>show(false);bRec.onclick=()=>show(true);
+const want=new URLSearchParams(location.search).get('no');if(want){show(true,true);open(want)}else show(!sales)}
 const fillForm=load;
 function toState(d){return{by:d.transport,
 f:{no:d.no,type:d.type,req:d.requester,dd:d.date,dt:d.time,farm:d.supplier,addr:d.address,contact:d.contact,ctel:d.contactTel,driver:d.driver,tel:d.tel,car:d.plate,pr:d.pr,po:d.po,inv:d.invoice,note:d.note,by:d.sales},
