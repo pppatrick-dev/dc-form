@@ -71,7 +71,7 @@ input,textarea,select{font-size:16px}details.post{background:none;border-radius:
 <label>Type<select id="typesel"><option value="">Select</option><option>Trading Stock</option><option>BLS Trading Stock</option><option value="other">Other…</option></select><input id="type" placeholder="Type here" aria-label="Type" hidden></label>
 <div class="two"><label>Request Date<input type="date" id="req"></label><label>Delivery Date *<input type="date" id="dd"></label></div>
 <label>Delivery Time<input type="time" id="dt"></label>
-<label>Supplier / Farm Name *<input id="farm" list="sups" placeholder="Choose or type" autocomplete="off"><datalist id="sups"></datalist></label>
+<label id="pickbox" hidden>เลือก Supplier จากรายชื่อ<select id="pick"><option value="">— เลือก —</option></select></label><label>Supplier / Farm Name *<input id="farm" list="sups" placeholder="Choose or type" autocomplete="off"><datalist id="sups"></datalist></label>
 <label>Farm Location<textarea id="addr" rows="3"></textarea></label>
 <label>Supplier Contact Person<input id="contact"></label><label>Contact Phone No.<input id="ctel" type="tel"></label></section>
 <section><h2>2. Transportation</h2>
@@ -283,7 +283,9 @@ $('pmsg').textContent=`Filled ${n} field(s) and ${m} item(s). Please check befor
 $('tpl').onclick=async()=>{try{await navigator.clipboard.writeText(TPL);$('pmsg').textContent='Template copied. Send it to your supplier.'}catch(e){$('paste').value=TPL;$('paste').select();$('pmsg').textContent='Press and hold to copy the template, then clear the box.'}};
 const SUPPLIERS={};
 let picked_sup=null;
-$('sups').append(...Object.keys(SUPPLIERS).map(n=>new Option(n)));
+/* the list arrives from the system after LINE login (Sales only) - no supplier data lives in this page */
+const useSuppliers=list=>{(list||[]).forEach(({name,...d})=>{if(name in SUPPLIERS)return;SUPPLIERS[name]=d;$('sups').append(new Option(name));$('pick').append(new Option(name))});$('pickbox').hidden=!$('pick').options[1]};
+$('pick').addEventListener('change',()=>{if(!$('pick').value)return;$('farm').value=$('pick').value;$('farm').dispatchEvent(new Event('input',{bubbles:true}));$('pick').value=''});
 $('farm').addEventListener('input',()=>{const s=SUPPLIERS[$('farm').value.trim()];
 if(!s&&picked_sup)for(const k in picked_sup)if($(k).value===picked_sup[k])$(k).value='';
 if(s)for(const k in s)$(k).value=s[k];picked_sup=s||null;update()});
@@ -321,7 +323,7 @@ const failed=()=>{if(!wait.isConnected)return;wait.textContent='ต่อระ�
 const slow=setTimeout(failed,30000);
 /* a records link asks for its data together with "who am I", instead of waiting for that answer first */
 const early={};const once=body=>{const k=JSON.stringify(body),p=early[k];delete early[k];return p||api(body)};
-ready.then(()=>{const q=new URLSearchParams(location.search);if(q.get('tab')==='records'){const body=q.get('no')?{action:'get',no:q.get('no')}:{action:'list'},p=api(body);p.catch(()=>{});early[JSON.stringify(body)]=p}return api({action:'whoami'})}).then(r=>{clearTimeout(slow);if(r.error==='login')return;if(r.error!=='forbidden'&&!r.records)return failed();wait.remove();if(r.error==='forbidden')block('หน้านี้เฉพาะสมาชิกกลุ่มทีมงานครับ');else if(r.records){canPdf=!!r.sales;me=r.sales?r.nick||'':'';window.TEAM=r.team||{};pinSet=!!r.pinSet;pickMe();recPage(r.sales);suggest();const q=new URLSearchParams(location.search);if(q.get('tab')==='records'&&!q.get('no'))document.querySelector('#tabs button:nth-child(2)')?.click()}}).catch(failed);
+ready.then(()=>{const q=new URLSearchParams(location.search);if(q.get('tab')==='records'){const body=q.get('no')?{action:'get',no:q.get('no')}:{action:'list'},p=api(body);p.catch(()=>{});early[JSON.stringify(body)]=p}return api({action:'whoami'})}).then(r=>{clearTimeout(slow);if(r.error==='login')return;if(r.error!=='forbidden'&&!r.records)return failed();wait.remove();if(r.error==='forbidden')block('หน้านี้เฉพาะสมาชิกกลุ่มทีมงานครับ');else if(r.records){canPdf=!!r.sales;me=r.sales?r.nick||'':'';window.TEAM=r.team||{};pinSet=!!r.pinSet;pickMe();useSuppliers(r.suppliers);recPage(r.sales);suggest();const q=new URLSearchParams(location.search);if(q.get('tab')==='records'&&!q.get('no'))document.querySelector('#tabs button:nth-child(2)')?.click()}}).catch(failed);
 applyRev=()=>'';
 const showForm=$('go').onclick;
 $('go').onclick=async()=>{const b=$('go'),label=b.textContent;b.disabled=true;b.textContent='กำลังเช็ค…';
